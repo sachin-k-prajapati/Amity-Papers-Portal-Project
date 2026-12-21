@@ -26,4 +26,4 @@ The prompt asks for structured JSON with a concise answer, numbered source refer
 
 ## Analytics
 
-Coverage counts come from actual public papers and index statuses. Repeated-question analysis normalizes extracted question lines ending in a question mark and counts distinct papers. Keyword counts use terms within those question lines; they are a frequency heuristic rather than a topic classifier. Semantic repeated-question clustering and automatic metadata review suggestions are pending future work.
+Coverage counts come from actual public papers and index statuses. Repeated-question analysis normalizes extracted lines containing a question mark and counts distinct papers. Keyword counts use terms within those question lines; they are a frequency heuristic rather than a topic classifier. Staff can review locally extracted subject-code, year and examination-type candidates from the first indexed page in the paper admin; suggestions never modify the verified metadata. Semantic repeated-question clustering and model-generated metadata suggestions remain future work.

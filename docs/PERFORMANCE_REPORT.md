@@ -25,6 +25,6 @@ The reproducible showcase contains five synthetic documents, ten text pages, six
 | Mean precision among returned pages (up to 6) | 1.000 |
 | Mean reciprocal rank | 1.000 |
 | Correct no-evidence cases | 1 of 1 |
-| Mean retrieval latency | 30.66 ms |
+| Mean retrieval latency, final local run | 68.57 ms |
 
 This deliberately small corpus tests repeatability and page-level provenance. It cannot establish performance or relevance quality on real academic papers. External model answer quality, larger-corpus relevance, OCR, end-to-end latency and actual pgvector performance remain unmeasured.

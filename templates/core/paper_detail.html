@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ paper.subject_offering.subject.code }} · {{ paper.year }} | AmiSangrah Intelligence{% endblock %}
+{% block content %}
+<section class="bg-slate-100 text-slate-900 min-h-screen">
+  <div class="container mx-auto max-w-4xl px-4 py-12">
+    <a class="text-cyan-800 underline text-sm" href="{% url 'core:paper_list' %}">← Browse papers</a>
+    <h1 class="text-3xl font-bold mt-4 mb-3">{{ paper.subject_offering.subject.name }}</h1>
+    <p class="text-slate-600">{{ paper.subject_offering.subject.code }} · {{ paper.get_paper_type_display }} · {{ paper.year }}</p>
+    <div class="bg-white rounded-xl border p-6 my-6">
+      <dl class="grid sm:grid-cols-2 gap-4">
+        <div><dt class="text-slate-600 text-sm">Institute</dt><dd class="font-semibold">{{ paper.subject_offering.semester.program.institute.name }}</dd></div>
+        <div><dt class="text-slate-600 text-sm">Programme</dt><dd class="font-semibold">{{ paper.subject_offering.semester.program.name }}</dd></div>
+        <div><dt class="text-slate-600 text-sm">Semester</dt><dd>{{ paper.subject_offering.semester.number }}</dd></div>
+        <div><dt class="text-slate-600 text-sm">Document pages</dt><dd>{{ paper.page_count|default_if_none:'Unknown' }}</dd></div>
+        <div><dt class="text-slate-600 text-sm">Search index</dt><dd>{% if index %}{{ index.get_status_display }}{% else %}Pending{% endif %}</dd></div>
+      </dl>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a class="bg-cyan-900 text-white rounded-lg px-4 py-2 font-semibold" href="{% url 'core:preview_paper' paper.id %}" target="_blank" rel="noopener noreferrer">Preview PDF</a>
+        <a class="border border-cyan-900 text-cyan-900 rounded-lg px-4 py-2 font-semibold" href="{% url 'core:download_paper' paper.id %}">Download PDF</a>
+        <a class="border border-slate-400 rounded-lg px-4 py-2 text-slate-800" href="{% url 'core:intelligence' %}?subject={{ paper.subject_offering.subject_id }}&amp;year={{ paper.year }}">Search this subject and year</a>
+      </div>
+    </div>
+    {% if index.error %}<p class="bg-amber-50 border border-amber-200 rounded-lg p-4 text-amber-900">{{ index.error }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

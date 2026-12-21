@@ -24,4 +24,4 @@ The application filters and renders through normalized relationships. Existing d
 
 ## Verified migration
 
-On PostgreSQL 17.4, migration from the restored 16.9 dump retained 199 paper rows and 107 subject offerings. All legacy papers kept their previous catalogue visibility and none received external AI authorization. The local PostgreSQL installation lacks pgvector; CI is configured with a PostgreSQL 17 pgvector image to exercise the extension path.
+On PostgreSQL 17.4, migration from the restored 16.9 dump retained 199 paper rows and 107 subject offerings. All legacy papers kept their previous catalogue visibility and none received external AI authorization. The local PostgreSQL installation lacks pgvector; the GitHub Actions CI run passed with a PostgreSQL 17 pgvector image.

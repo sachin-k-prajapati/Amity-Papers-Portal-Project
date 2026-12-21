@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const icon = document.getElementById('menu-icon');
       
       menu.classList.toggle('hidden');
+      mobileMenuButton.setAttribute('aria-expanded', String(!menu.classList.contains('hidden')));
       menu.classList.toggle('scale-y-100');
       menu.classList.toggle('scale-y-0');
       

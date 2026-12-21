@@ -12,8 +12,9 @@ A Django and PostgreSQL platform for finding academic examination resources, vie
 - Retryable text extraction, page-level chunks, PostgreSQL full-text search and optional pgvector semantic retrieval.
 - Configurable Cloudflare Workers AI and Groq generation with citations validated against retrieved sources and a keyword/evidence fallback.
 - Historical paper coverage and repeated-question analytics grounded in indexed documents.
+- Document detail pages and review-only metadata candidates from the first extracted page.
 
-The first implementation phase has been tested locally on PostgreSQL and SQLite. The public showcase deployment and live external AI/storage checks are pending authorized provider account access. A synthetic dataset is included for demonstration.
+The local MVP has been tested on PostgreSQL and SQLite, including a passing GitHub Actions PostgreSQL/pgvector workflow. The public showcase deployment and live external AI/storage checks are pending authorized provider account access. A synthetic dataset is included for demonstration.
 
 ## Architecture
 

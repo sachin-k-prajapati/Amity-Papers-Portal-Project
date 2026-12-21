@@ -17,7 +17,7 @@ from .ai import AIUnavailable, embed, generate, parse_cited_answer, valid_vector
 from .catalogue import filter_catalogue, public_papers
 from .models import DocumentChunk
 
-STOP_WORDS = set('a an the of in to for with and or from on are is be by which what how show find papers paper questions question exam exams previous years year about related containing me please do does those these'.split())
+STOP_WORDS = set('a an the of in to for with and or from on are is be by which what how show find papers paper questions question exam exams previous years year about related contain contains containing me please do does those these explain describe discuss compare define'.split())
 
 
 def query_terms(query):
@@ -41,7 +41,7 @@ def keyword_results(queryset, terms):
         return list(queryset.annotate(vector=vector).filter(vector=query).annotate(
             rank=SearchRank(vector, query),
         ).order_by('-rank', 'pk')[:24])
-    score = reduce(add, [Case(When(text__icontains=term, then=Value(1)), default=Value(0), output_field=IntegerField()) for term in terms])
+    score = reduce(add, [Case(When(text__iregex=rf'\b{re.escape(term)}\b', then=Value(1)), default=Value(0), output_field=IntegerField()) for term in terms])
     return list(queryset.annotate(rank=score).filter(rank__gt=0).order_by('-rank', 'pk')[:24])
 
 

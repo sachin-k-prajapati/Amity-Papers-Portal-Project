@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Papers | Ami Sangrah{% endblock %}
+{% block title %}Papers | AmiSangrah Intelligence{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
@@ -67,7 +67,7 @@
           </select>
         </div>
       </div>
-      <p class="text-sm text-white mb-3" aria-live="polite">{{ paginator.count }} papers found</p>
+      <p class="text-sm text-white mb-3" aria-live="polite">{{ paginator.count }} paper{{ paginator.count|pluralize }} found</p>
       
       <!-- Papers Grid -->
       <div id="papers-container" class="papers-grid">

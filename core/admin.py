@@ -5,6 +5,7 @@ import re
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError
+from django.db.models.functions import Lower
 from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
@@ -16,6 +17,26 @@ logger = logging.getLogger(__name__)
 admin.site.site_header = 'AmiSangrah Intelligence Administration'
 admin.site.site_title = 'AmiSangrah Admin'
 admin.site.index_title = 'Academic resource management'
+
+
+def suggest_paper_metadata(paper):
+    """Find high-confidence metadata candidates in the first page for staff review."""
+    text = '\n'.join(paper.chunks.filter(page_number=1).order_by('ordinal').values_list('text', flat=True)[:8])
+    if not text:
+        return 'Index the PDF to see suggestions.'
+    tokens = set(re.findall(r'[a-z][a-z0-9_-]{1,19}', text.lower()))
+    codes = list(Subject.objects.annotate(normalized=Lower('code')).filter(normalized__in=tokens).order_by('code').values_list('code', flat=True).distinct())[:10]
+    years = sorted(set(re.findall(r'(?<!\d)(?:19|20|21)\d{2}(?!\d)', text)))[:10]
+    suggestions = []
+    if codes:
+        suggestions.append('Subject codes: ' + ', '.join(codes))
+    if years:
+        suggestions.append('Years: ' + ', '.join(years))
+    if re.search(r'\bback\s*paper\b', text, re.I):
+        suggestions.append('Paper type: Back Paper')
+    elif re.search(r'\bend[ -]sem(?:ester)?\b', text, re.I):
+        suggestions.append('Paper type: End Sem')
+    return '; '.join(suggestions) or 'No metadata candidates detected on page one.'
 
 
 class SubjectOfferingInline(admin.TabularInline):
@@ -74,7 +95,7 @@ class ExamPaperAdmin(admin.ModelAdmin):
     list_display = ['title', 'subject_code', 'year', 'paper_type', 'is_public', 'index_state']
     list_filter = ['paper_type', 'year', 'is_public', 'allow_ai_processing']
     search_fields = ['title', 'subject_offering__subject__code', 'subject_offering__subject__name', 'subject_offering__semester__program__name']
-    readonly_fields = ['uploaded_at', 'institute_name', 'program_name', 'semester_number', 'subject_code', 'subject_name', 'content_sha256', 'file_size', 'page_count']
+    readonly_fields = ['uploaded_at', 'institute_name', 'program_name', 'semester_number', 'subject_code', 'subject_name', 'content_sha256', 'file_size', 'page_count', 'metadata_suggestions']
     list_select_related = ('subject_offering__subject', 'document_index')
     autocomplete_fields = ['subject_offering']
     list_per_page = 50
@@ -83,6 +104,10 @@ class ExamPaperAdmin(admin.ModelAdmin):
     @admin.display(description='Index status')
     def index_state(self, obj):
         return obj.document_index.get_status_display() if hasattr(obj, 'document_index') else 'Pending'
+
+    @admin.display(description='Document metadata suggestions (review before changing)')
+    def metadata_suggestions(self, obj):
+        return suggest_paper_metadata(obj) if obj and obj.pk else 'Upload and index a PDF first.'
 
     def get_urls(self):
         return [path('bulk-upload/', self.admin_site.admin_view(self.bulk_upload_view), name='core_exampaper_bulk_upload')] + super().get_urls()

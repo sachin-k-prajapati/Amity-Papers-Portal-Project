@@ -13,6 +13,7 @@ def serialize_paper(paper):
         'subject_code': paper.subject_offering.subject.code,
         'url': reverse('core:preview_paper', args=[paper.id]) if paper.file else None,
         'preview_url': reverse('core:preview_paper', args=[paper.id]),  # Django preview URL
+        'detail_url': reverse('core:paper_detail', args=[paper.id]),
         'download_url': reverse('core:download_paper', args=[paper.id])  # Django download URL
     }
 

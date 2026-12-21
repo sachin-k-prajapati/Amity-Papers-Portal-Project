@@ -15,10 +15,11 @@ Browser-oriented JSON endpoints use Django's normal session and CSRF middleware.
 | GET | `/api/analytics/` | Academic filters; aggregate coverage, processing and question statistics |
 | GET | `/papers/preview/<id>/` | Authorized PDF stream |
 | GET | `/papers/download/<id>/` | Authorized PDF attachment |
+| GET | `/papers/<id>/` | Document metadata, index status, preview and download |
 | GET | `/health/` | Liveness; 200 |
 | GET | `/health/ready/` | Database connectivity; 200 or 503 |
 
-Example query `GET /api/filter-papers/?semester=5&year=2023&year=2024&page=1` returns a JSON object with `papers`, `page`, `pages` and `total`. Each paper includes metadata, `preview_url`, `download_url`, and `url` (compatibility link to the preview route). No direct Cloudinary delivery URL is serialized.
+Example query `GET /api/filter-papers/?semester=5&year=2023&year=2024&page=1` returns a JSON object with `papers`, `page`, `pages` and `total`. Each paper includes metadata, `detail_url`, `preview_url`, `download_url`, and `url` (compatibility link to the preview route). No direct Cloudinary delivery URL is serialized.
 
 Example assistant request:
 

@@ -27,6 +27,7 @@ urlpatterns = [
     path('papers/preview/<int:paper_id>/', preview_paper, name='preview_paper'),
     path('papers/download/<int:paper_id>/', download_paper, name='download_paper'),
     path('papers/file/<path:key>/', views.paper_by_key, name='paper_by_key'),
+    path('papers/<int:paper_id>/', views.paper_detail, name='paper_detail'),
     path('health/', views.health, name='health'),
     path('health/ready/', views.readiness, name='readiness'),
     

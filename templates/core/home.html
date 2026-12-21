@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Home | Ami Sangrah{% endblock %}
+{% block title %}Home | AmiSangrah Intelligence{% endblock %}
 
 {% block content %}
 <!-- Hero Section with Gradient -->
@@ -38,25 +38,26 @@
     <div class="mt-12 flex flex-wrap justify-center gap-4">
       <div class="stat-box">
         <div class="text-3xl font-bold">{{ total_papers }}</div>
-        <div class="text-sm opacity-100">Exam Papers</div>
+        <div class="text-sm opacity-100">Exam Paper{{ total_papers|pluralize }}</div>
       </div>
       <div class="stat-box">
         <div class="text-3xl font-bold">{{ total_subjects }}</div>
-        <div class="text-sm opacity-100">Subjects</div>
+        <div class="text-sm opacity-100">Subject{{ total_subjects|pluralize }}</div>
       </div>
       <div class="stat-box">
         <div class="text-3xl font-bold">{{ total_institutes }}</div>
-        <div class="text-sm opacity-100">Institutes</div>
+        <div class="text-sm opacity-100">Institute{{ total_institutes|pluralize }}</div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ASET Section -->
+{% if aset_programs %}
 <section class="py-16 bg-gradient-to-r from-blue-50 to-blue-100 relative" id="aset-section">
   <div class="container mx-auto px-4 relative z-10">
-    <h3 class="text-5xl font-serif text-center text-white mb-8">ASET - Amity School of Engineering & Technology</h3>
-    <p class="text-center text-white mb-12 max-w-3xl mx-auto">
+    <h2 class="text-3xl font-bold text-center text-slate-900 mb-4">Amity School of Engineering &amp; Technology</h2>
+    <p class="text-center text-slate-700 mb-8 max-w-3xl mx-auto">
       All programs offered by ASET. Click on any program to view its papers.
     </p>
     <div class="flex flex-wrap justify-center gap-6">
@@ -69,6 +70,7 @@
     </div>
   </div>
 </section>
+{% endif %}
 
 <!-- Announcement Box -->
 <div class="container mx-auto px-4 py-8">
@@ -93,26 +95,15 @@
         
         <!-- Glimpse / Preview Section -->
         <div class="bg-white text-sky-950 rounded-lg p-4 shadow-md">
-          <h3 class="text-lg font-semibold mb-2">📚 Filter Preview</h3>
+          <h3 class="text-lg font-semibold mb-2">Academic catalogue</h3>
           <p class="text-sm mb-4">
-            Filtering for easy paper discovery. Here's a sneak peek:
+            Choose an institute and refine your search by programme, semester, subject or year.
           </p>
-
-          <!-- Static Preview Image or Dummy UI -->
-          <div class="relative group mb-4 rounded-xl overflow-hidden border border-gray-300 shadow transition duration-300 hover:shadow-xl cursor-pointer">
-            <img src="{% static 'images/filter-preview.png' %}" alt="Filter Preview" class="w-full h-auto transition duration-300 group-hover:blur-sm group-hover:brightness-90">
-            
-            <!-- Overlay text on hover -->
-            <div class="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 bg-black bg-opacity-40">
-              <span class="text-white text-sm font-semibold bg-sky-700 bg-opacity-80 px-4 py-2 rounded shadow-lg">
-                Filter Preview
-              </span>
-            </div>
-
+          <div class="divide-y mb-4">
+            {% for institute in institutes %}<a class="block py-3 hover:underline" href="{% url 'core:paper_list' %}?institute={{ institute.slug|urlencode }}"><span class="font-semibold">{{ institute.name }}</span><span class="block text-sm text-slate-500">{{ institute.paper_count }} paper{{ institute.paper_count|pluralize }}</span></a>{% empty %}<p class="text-slate-600 py-3">No institutes available yet.</p>{% endfor %}
           </div>
-
           <a href="{% url 'core:paper_list' %}" class="inline-block bg-yellow-400 hover:bg-yellow-500 text-sky-950 font-medium px-4 py-2 rounded transition">
-            🔍 Try Papers' Filter
+            Browse all papers
           </a>
         </div>
       </div>
@@ -127,7 +118,7 @@
         {% for paper in recent_papers %}
         <div class="paper-card bg-sky-100 rounded-xl shadow-lg p-6 border border-gray-100 flex flex-col justify-between transition-transform duration-300 hover:scale-105 hover:shadow-2xl">
           <div>
-            <h3 class="text-lg font-semibold text-cyan-800 mb-2">{{ paper.subject_offering.subject.name }}</h3>
+            <h3 class="text-lg font-semibold text-cyan-800 mb-2"><a href="{% url 'core:paper_detail' paper.id %}" class="hover:underline">{{ paper.subject_offering.subject.name }}</a></h3>
             <p class="text-sm text-gray-800 mb-1">{{ paper.subject_offering.semester.program.name }}</p>
           </div>
           <div class="mt-4 flex justify-between items-center">
@@ -139,7 +130,7 @@
             </a>
           </div>
         </div>
-        {% endfor %}
+        {% empty %}<p class="text-white">No published papers yet.</p>{% endfor %}
       </div>
     </div>
   </div>

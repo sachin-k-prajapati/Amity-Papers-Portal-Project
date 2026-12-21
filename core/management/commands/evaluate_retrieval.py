@@ -26,7 +26,7 @@ class Command(BaseCommand):
                 no_evidence_correct += int(not found)
             self.stdout.write(f'{query}: {len(set(found) & expected)}/{len(expected)} expected pages; {len(found)} retrieved')
         self.stdout.write(f'Mean recall@6: {sum(recalls)/len(recalls):.3f}')
-        self.stdout.write(f'Mean precision@6: {sum(precision_scores)/len(precision_scores):.3f}')
+        self.stdout.write(f'Mean precision among returned pages (up to 6): {sum(precision_scores)/len(precision_scores):.3f}')
         self.stdout.write(f'MRR: {sum(reciprocal_ranks)/len(reciprocal_ranks):.3f}')
         self.stdout.write(f'Correct no-evidence cases: {no_evidence_correct}')
         self.stdout.write(f'Mean retrieval latency (ms): {sum(timings)/len(timings):.2f}')

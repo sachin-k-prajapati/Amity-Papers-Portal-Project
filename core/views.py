@@ -81,7 +81,9 @@ class PaperListView(ListView):
         try:
             queryset = filter_catalogue(public_papers(), self.request.GET)
             query = self.request.GET.get('q', '').strip()
-            return metadata_search(queryset, query) if query and len(query) <= 100 else queryset
+            if len(query) > 100:
+                raise ValidationError('Search query is too long.')
+            return metadata_search(queryset, query) if query else queryset
         except ValidationError:
             return public_papers().none()
 
@@ -226,6 +228,13 @@ def paper_by_key(request, key):
     if paper is None:
         raise Http404('PDF not available')
     return serve_pdf(paper, False)
+
+
+@require_GET
+def paper_detail(request, paper_id):
+    paper = get_object_or_404(accessible_papers(request.user), pk=paper_id)
+    index = getattr(paper, 'document_index', None)
+    return render(request, 'core/paper_detail.html', {'paper': paper, 'index': index})
 
 
 def contact_us(request):

@@ -33,7 +33,7 @@ AmiSangrah Intelligence helps university students locate relevant past exam pape
 
 ## Recruiter-ready descriptions
 
-**Resume:** Extended a Django/PostgreSQL academic resource platform with permission-aware PDF ingestion, SHA-256 duplicate detection, page-level full-text and optional vector retrieval, citation-validated RAG with provider fallback, analytics and CI-ready deployment. Verified 20 local automated tests and restored/migrated 199 existing paper records in an isolated PostgreSQL database.
+**Resume:** Extended a Django/PostgreSQL academic resource platform with permission-aware PDF ingestion, SHA-256 duplicate detection, page-level full-text and optional vector retrieval, citation-validated RAG with provider fallback, analytics and CI-ready deployment. Verified 22 automated tests and restored/migrated 199 existing paper records in an isolated PostgreSQL database.
 
 **LinkedIn / portfolio:** AmiSangrah Intelligence is an academic resource discovery and document intelligence platform that helps users search source passages in past papers, inspect original pages and explore historical question coverage. It emphasizes reproducible deployment, data integrity, authorization and evidence-grounded AI.
 

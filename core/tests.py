@@ -14,6 +14,7 @@ from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from .ai import AIUnavailable, BudgetExceeded, parse_cited_answer, reserve_request
+from .admin import suggest_paper_metadata
 from .ingestion import ingest_paper
 from .models import AIUsage, DocumentIndex, ExamPaper, Institute, Program, Semester, Subject, SubjectOffering
 from .retrieval import answer_query
@@ -158,6 +159,26 @@ class DocumentIntelligenceTests(TestCase):
         self.assertEqual(result['sources'][0]['page'], 2)
         self.assertTrue(result['sources'][0]['url'].endswith('#page=2'))
         self.assertEqual(answer_query('quantum entanglement', {})['mode'], 'insufficient_evidence')
+
+    def test_keyword_matches_complete_terms(self):
+        first = self.upload(['Explain SQL normalization.'], 'db-one')
+        second = self.upload(['Describe PostgreSQL query execution.'], 'db-two')
+        for paper in (first, second):
+            ingest_paper(paper.pk)
+        result = answer_query('Which papers contain SQL normalization questions?', {})
+        self.assertEqual([source['paper_id'] for source in result['sources']], [first.pk])
+
+    def test_document_metadata_suggestion_is_review_only(self):
+        paper = self.upload(['CS501 Back Paper 2023. What are deadlocks?'], year=2024)
+        ingest_paper(paper.pk)
+        suggestion = suggest_paper_metadata(paper)
+        self.assertIn('CS501', suggestion)
+        self.assertIn('2023', suggestion)
+        self.assertIn('Back Paper', suggestion)
+        paper.refresh_from_db()
+        self.assertEqual(paper.year, 2024)
+        self.assertEqual(paper.paper_type, 'E')
+        self.assertEqual(self.client.get(reverse('core:paper_detail', args=[paper.pk])).status_code, 200)
 
     def test_scanned_pdf_has_explicit_status(self):
         paper = self.upload([''])
