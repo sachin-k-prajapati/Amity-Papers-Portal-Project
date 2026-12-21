@@ -70,12 +70,22 @@ class CloudflareProvider:
         return result['result']
 
     def generate(self, messages):
-        result = self._run(settings.CLOUDFLARE_GENERATION_MODEL, {
-            'messages': messages, 'max_tokens': 600, 'temperature': 0.1,
-        })
-        if not isinstance(result.get('response'), str):
+        model = settings.CLOUDFLARE_GENERATION_MODEL
+        body = {'messages': messages, 'max_tokens': 600, 'temperature': 0.1}
+        if model == '@cf/google/gemma-4-26b-a4b-it':
+            body.pop('max_tokens')
+            body.update(max_completion_tokens=600, chat_template_kwargs={'enable_thinking': False},
+                        response_format={'type': 'json_object'})
+        result = self._run(model, body)
+        content = result.get('response')
+        if not isinstance(content, str):
+            try:
+                content = result['choices'][0]['message']['content']
+            except (KeyError, IndexError, TypeError) as exc:
+                raise AIUnavailable('Invalid generation response.') from exc
+        if not isinstance(content, str):
             raise AIUnavailable('Invalid generation response.')
-        return result['response']
+        return content
 
     def embed(self, texts):
         result = self._run(settings.CLOUDFLARE_EMBEDDING_MODEL, {'text': texts})

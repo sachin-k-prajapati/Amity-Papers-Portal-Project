@@ -13,7 +13,7 @@ from django.urls import reverse
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from .ai import AIUnavailable, BudgetExceeded, parse_cited_answer, reserve_request
+from .ai import AIUnavailable, BudgetExceeded, CloudflareProvider, parse_cited_answer, reserve_request
 from .admin import suggest_paper_metadata
 from .ingestion import ingest_paper
 from .models import AIUsage, DocumentIndex, ExamPaper, Institute, Program, Semester, Subject, SubjectOffering
@@ -38,6 +38,17 @@ def make_pdf(texts, title='Synthetic test paper'):
     writer.write(output)
     return output.getvalue()
 
+
+class CloudflareProviderTests(TestCase):
+    @override_settings(CLOUDFLARE_GENERATION_MODEL='@cf/google/gemma-4-26b-a4b-it')
+    @patch.object(CloudflareProvider, '_run')
+    def test_gemma_chat_completion_response(self, run):
+        content = '{"answer":"Concept [1].", "citations":[1]}'
+        run.return_value = {'choices': [{'message': {'content': content}}]}
+        self.assertEqual(CloudflareProvider().generate([]), content)
+        self.assertEqual(run.call_args.args[1]['response_format'], {'type': 'json_object'})
+        run.return_value = {'response': content}
+        self.assertEqual(CloudflareProvider().generate([]), content)
 
 class CloudinaryStorageTests(TestCase):
     @patch('core.storage.cloudinary.CloudinaryResource')
