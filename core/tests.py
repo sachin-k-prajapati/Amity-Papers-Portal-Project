@@ -262,6 +262,26 @@ class DocumentIntelligenceTests(TestCase):
         self.assertEqual(self.client.get(reverse('core:intelligence_search'), {'q': 'x'}).status_code, 400)
 
     @override_settings(AI_EMBEDDING_PROVIDER='cloudflare')
+    def test_staff_embedding_batches_are_bounded_and_resumable(self):
+        approved = self.upload(['Approved passage ' + str(i) for i in range(10)], 'approved', ai=True)
+        unapproved = self.upload(['Unapproved passage'], 'unapproved')
+        for paper in (approved, unapproved):
+            ingest_paper(paper.pk)
+        url = reverse('admin:core_documentindex_embeddings') + '?format=json'
+        self.assertEqual(self.client.get(url).status_code, 302)
+        staff = get_user_model().objects.create_user(username='index-reviewer', is_staff=True)
+        self.client.force_login(staff)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        staff.is_superuser = True
+        staff.save(update_fields=['is_superuser'])
+        self.client.force_login(staff)
+        with patch('core.ingestion.embed', side_effect=lambda texts: [[1.0] + [0.0] * 383 for _ in texts]) as provider:
+            self.assertEqual(self.client.post(url).json(), {'total': 10, 'embedded': 8, 'pending': 2, 'processed': 8})
+            self.assertEqual(self.client.post(url).json(), {'total': 10, 'embedded': 10, 'pending': 0, 'processed': 2})
+            self.assertEqual(self.client.post(url).json()['processed'], 0)
+            self.assertEqual(provider.call_count, 2)
+        self.assertFalse(unapproved.chunks.filter(embedding__isnull=False).exists())
+    @override_settings(AI_EMBEDDING_PROVIDER='cloudflare')
     def test_semantic_retrieval_with_mocked_embeddings(self):
         first = self.upload(['A semaphore controls concurrent access.'], 'matching', ai=True)
         other = self.upload(['An SQL table stores records.'], 'unrelated', ai=True)

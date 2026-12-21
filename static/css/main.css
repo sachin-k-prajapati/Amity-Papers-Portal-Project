@@ -98,7 +98,7 @@ body {
 }
 
 #aset-section button {
-  @apply cursor-pointer border-none bg-gradient-to-r from-[#FACC15] to-[#EAB308] font-serif text-cyan-900 outline-none transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg active:translate-y-0 active:shadow-md;
+  @apply cursor-pointer border-none bg-gradient-to-r from-[#FACC15] to-[#EAB308] font-sans text-cyan-950 focus-visible:ring-4 focus-visible:ring-white transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg active:translate-y-0 active:shadow-md;
 }
 
 /* Responsive tweaks */

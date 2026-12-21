@@ -11,8 +11,8 @@ Browser-oriented JSON endpoints use Django's normal session and CSRF middleware.
 | GET | `/api/filter-papers/` | `institute`, `program`, `semester`, repeated `year` and `subject`, `q`, `sort`, `page`; paginated papers |
 | POST | `/api/generate-report/` | `institute` plus optional `program`, `semester`, arrays `years`, `subjects`; up to 500 papers |
 | GET | `/api/intelligence/search/` | `q` plus academic filters; local evidence retrieval |
-| POST | `/api/intelligence/ask/` | `q`, `filters` object, `external` boolean; optional AI answer and sources |
-| GET | `/api/analytics/` | Academic filters; aggregate coverage, processing and question statistics |
+| POST | `/api/intelligence/ask/` | `q`, `filters` object, `external` boolean for cited generation; optional `semantic` boolean for concept retrieval only |
+| GET | `/api/analytics/` | Academic filters; aggregate paper coverage, processing, semantic passage coverage and question statistics |
 | GET | `/papers/preview/<id>/` | Authorized PDF stream |
 | GET | `/papers/download/<id>/` | Authorized PDF attachment |
 | GET | `/papers/<id>/` | Document metadata, index status, preview and download |

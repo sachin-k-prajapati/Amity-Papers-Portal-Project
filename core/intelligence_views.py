@@ -4,8 +4,9 @@ import json
 from collections import Counter, defaultdict
 import re
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
@@ -35,14 +36,18 @@ def intelligence(request):
     query = params.get('q', '')
     result = None
     error = ''
+    mode = params.get('mode', 'answer' if params.get('external') == 'on' else 'keyword') if request.method == 'POST' else 'keyword'
     if query:
         try:
-            external = request.method == 'POST' and params.get('external') == 'on'
-            result = answer_query(_query(query), params, external, _scope(request, external))
+            if mode not in ('keyword', 'semantic', 'answer'):
+                raise ValidationError('Select a valid search mode.')
+            external = mode == 'answer'
+            semantic = mode == 'semantic'
+            result = answer_query(_query(query), params, external, _scope(request, external or semantic), semantic=semantic)
         except ValidationError as exc:
             error = exc.messages[0]
     context = {
-        'query': query, 'result': result, 'error': error, 'selected_year': params.get('year', ''),
+        'query': query, 'result': result, 'error': error, 'mode': mode, 'selected_year': params.get('year', ''),
         'selected_subject': params.get('subject', ''),
         'subjects': Subject.objects.filter(offerings__papers__in=public_papers().values('pk')).distinct(),
         'years': public_papers().order_by('-year').values_list('year', flat=True).distinct(),
@@ -64,11 +69,12 @@ def api_intelligence_ask(request):
         data = json.loads(request.body)
         if not isinstance(data, dict) or not isinstance(data.get('filters', {}), dict):
             raise ValidationError('Expected a JSON object with optional filters.')
-        if not isinstance(data.get('external', False), bool):
-            raise ValidationError('External processing preference must be a boolean.')
+        if not all(isinstance(data.get(key, False), bool) for key in ('external', 'semantic')):
+            raise ValidationError('External processing preferences must be booleans.')
         query = _query(data.get('q'))
         external = data.get('external', False)
-        return JsonResponse(answer_query(query, data.get('filters', {}), external, _scope(request, external)))
+        semantic = data.get('semantic', False)
+        return JsonResponse(answer_query(query, data.get('filters', {}), external, _scope(request, external or semantic), semantic=semantic))
     except (UnicodeDecodeError, json.JSONDecodeError):
         return JsonResponse({'error': 'Invalid JSON.'}, status=400)
     except ValidationError as exc:
@@ -89,7 +95,10 @@ def analytics_data(params):
     statuses['pending'] += total - sum(statuses.values())
     occurrences = defaultdict(set)
     display_text = {}
-    for chunk in allowed_chunks(params).order_by('paper_id', 'page_number', 'ordinal').values('paper_id', 'page_number', 'text')[:5000]:
+    chunks = allowed_chunks(params)
+    metrics = chunks.aggregate(passages=Count('pk'), indexed_papers=Count('paper_id', distinct=True),
+        semantic_passages=Count('pk', filter=Q(paper__allow_ai_processing=True, embedding__isnull=False, embedding_model=settings.CLOUDFLARE_EMBEDDING_MODEL)))
+    for chunk in chunks.order_by('paper_id', 'page_number', 'ordinal').values('paper_id', 'page_number', 'text')[:5000]:
         for line in chunk['text'].splitlines():
             line = re.sub(r'^\s*(?:q(?:uestion)?\.?\s*)?\d+[.)\s-]+', '', line.strip(), flags=re.I)
             if not 15 <= len(line) <= 300 or '?' not in line:
@@ -113,14 +122,17 @@ def analytics_data(params):
         if len(repeated) == 10:
             break
     return {'total_papers': total, 'by_subject': by_subject, 'by_year': by_year, 'coverage': coverage,
-            'index_statuses': dict(statuses), 'topic_keywords': frequency.most_common(12), 'repeated_questions': repeated}
+            'index_statuses': dict(statuses), 'topic_keywords': frequency.most_common(12), 'repeated_questions': repeated, **metrics}
 
 
 @require_GET
 def analytics(request):
     try:
         data = analytics_data(request.GET)
-        return render(request, 'core/analytics.html', {'data': data})
+        return render(request, 'core/analytics.html', {'data': data,
+            'subjects': Subject.objects.filter(offerings__papers__in=public_papers().values('pk')).distinct().order_by('code'),
+            'years': public_papers().order_by('-year').values_list('year', flat=True).distinct(),
+            'selected_subject': request.GET.get('subject', ''), 'selected_year': request.GET.get('year', '')})
     except ValidationError as exc:
         return render(request, 'core/analytics.html', {'error': exc.messages[0]}, status=400)
 

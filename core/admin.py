@@ -6,10 +6,14 @@ from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError
 from django.db.models.functions import Lower
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import path
+from django.views.decorators.http import require_http_methods
+from django.utils.decorators import method_decorator
+
+from .ingestion import embed_catalogue_batch, embedding_progress
 
 from .models import DocumentIndex, ExamPaper, Institute, Program, Semester, Subject, SubjectOffering
 
@@ -186,6 +190,24 @@ class DocumentIndexAdmin(admin.ModelAdmin):
     search_fields = ('paper__title', 'paper__subject_offering__subject__code')
     readonly_fields = ('paper', 'status', 'indexed_file', 'indexed_sha256', 'duplicate_of', 'attempts', 'error', 'started_at', 'updated_at')
     actions = ['retry_failed']
+
+    def get_urls(self):
+        return [path('embeddings/', self.admin_site.admin_view(self.embeddings_view),
+                     name='core_documentindex_embeddings')] + super().get_urls()
+
+    @method_decorator(require_http_methods(['GET', 'POST']))
+    def embeddings_view(self, request):
+        if not self.has_change_permission(request) or not request.user.has_perm('core.change_exampaper'):
+            raise PermissionDenied
+        processed = embed_catalogue_batch() if request.method == 'POST' else 0
+        progress = embedding_progress()
+        if request.GET.get('format') == 'json':
+            return JsonResponse({**progress, 'processed': processed})
+        return TemplateResponse(request, 'admin/embeddings.html', {
+            **self.admin_site.each_context(request), 'title': 'Semantic indexing',
+            'opts': self.model._meta, 'progress': progress, 'processed': processed,
+            'paused': request.method == 'POST' and not processed and progress['pending'] > 0,
+        })
 
     def has_add_permission(self, request):
         return False

@@ -9,4 +9,9 @@
 - Phase 6: Upgraded pinned dependencies, tested on PostgreSQL and SQLite, measured the initial filter workload and synthetic keyword retrieval, verified Tailwind/WhiteNoise assets, improved whole-term keyword retrieval and added a browser-verified local showcase.
 - Phase 7: Pushed the dedicated feature branch, verified GitHub Actions CI and opened draft pull request #2 for review.
 
-Pending work includes live service provisioning, actual Cloudinary asset verification and production inference, scanned-document OCR, larger real-corpus evaluation, semantic repeated-question clustering, model-generated metadata suggestions, comprehensive browser QA and public demo screenshots. Existing data and Git history have been preserved.
+## Live deployment and refinement
+
+- Deployed the authorized academic catalogue on the free Render, Neon, Cloudinary and Workers AI stack; preserved the original backup and excluded legacy login records from production.
+- Indexed scanned papers using local OCR, with page-level evidence and verified cited generation.
+- Added resumable staff semantic indexing, concept-only search, analytics filters and index coverage, accessible homepage contrast and project-focused footer.
+- Preserved the repository commit attribution history.

@@ -1,45 +1,9 @@
-{% load static %}
-<footer class="bg-gray-800 text-gray-400 py-4 mt-10 border-t border-gray-300">
-  <div class="container mx-auto px-6">
-    <div class="flex flex-col md:flex-row justify-between items-center md:items-start space-y-4 md:space-y-0">
-      
-      <!-- Copyright -->
-      <div class="text-center md:text-left">
-        <p class="text-sm font-mono">&copy; {{ year }} AmiSangrah Intelligence.<span class="inline md:hidden">&nbsp;</span><br class="hidden md:block">All rights reserved.</p>
-      </div>
-      
-      <!-- Development Team -->
-      <div class="text-center">
-        <p class="text-sm font-mono mb-1">Developed by</p>
-        <div class="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-6">
-          <div class="flex items-center space-x-2">
-            <strong class="text-white font-mono">Sachin Prajapati</strong>
-            <a href="https://www.linkedin.com/in/sachinprajapati14823" target="_blank" class="text-gray-400 hover:text-blue-300 transition-colors">
-              <i class="fab fa-linkedin"></i>
-            </a>
-            <a href="https://github.com/sachin-k-prajapati" target="_blank" class="text-gray-300 hover:text-white transition-colors">
-              <i class="fab fa-github"></i>
-            </a>
-          </div>
-          <p class="hidden lg:block">&amp;</p>
-          <div class="flex items-center space-x-2">
-            <strong class="text-white font-mono">Shikha Bhadoria</strong>
-            <a href="https://www.linkedin.com/in/shikha-bhadoria-32a58b26a" target="_blank" class="text-gray-400 hover:text-blue-300 transition-colors">
-              <i class="fab fa-linkedin"></i>
-            </a>
-            <a href="https://github.com/shikhabhadoria" target="_blank" class="text-gray-300 hover:text-white transition-colors">
-              <i class="fab fa-github"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Mentor -->
-      <div class="text-center md:text-right">
-        <p class="text-sm font-mono">Mentored by</p>
-        <p class="font-semibold font-mono text-white">Dr. Manish Gupta</p>
-      </div>
-      
-    </div>
+<footer class="bg-slate-900 text-slate-300 py-6 border-t border-slate-700">
+  <div class="container mx-auto px-4 flex flex-col sm:flex-row gap-3 items-center justify-between text-sm">
+    <p>&copy; {{ year }} AmiSangrah Intelligence.</p>
+    <nav aria-label="Footer navigation" class="flex gap-5">
+      <a href="{% url 'core:contact_us' %}" class="hover:text-white hover:underline">Contact</a>
+      <a href="https://github.com/sachin-k-prajapati/Amity-Papers-Portal-Project" class="hover:text-white hover:underline" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> Source code</a>
+    </nav>
   </div>
 </footer>

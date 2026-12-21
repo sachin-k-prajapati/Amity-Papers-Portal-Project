@@ -1,6 +1,6 @@
 # Deployment on the agreed free stack
 
-The initial portfolio deployment uses one Render Free web service in Singapore, Neon Free PostgreSQL in AWS Singapore, authenticated Cloudinary PDF storage and Cloudflare Workers AI. Their quotas and availability may change. Render's Free web service sleeps after idle periods; Neon suspends idle compute while retaining its data. A public URL and actual service configuration are pending authorized account access.
+The initial portfolio deployment uses one Render Free web service in Singapore, Neon Free PostgreSQL in AWS Singapore, authenticated Cloudinary PDF storage and Cloudflare Workers AI. Their quotas and availability may change. Render's Free web service sleeps after idle periods; Neon suspends idle compute while retaining its data. The active service is https://amisangrah-intelligence.onrender.com/.
 
 ## 1. Local development
 
@@ -29,7 +29,7 @@ The `--allow-ai` flag explicitly approves the generated synthetic papers for AI 
 
 ## 4. Verify the web service
 
-Render uses the Dockerfile to compile Tailwind, install pinned dependencies and collect static assets. `scripts/start.sh` runs migrations using the direct connection, then launches one Gunicorn worker with four threads. The free instance has limited memory; run bulk indexing locally using permitted storage and database credentials.
+Render uses the Dockerfile to compile Tailwind, install pinned dependencies and collect static assets. `scripts/start.sh` runs migrations using the direct connection, then launches one Gunicorn worker with four threads. The free instance has limited memory; run PDF extraction locally using permitted storage and database credentials. Staff can resume semantic indexing in eight-passage batches at `/admin-aump/core/documentindex/embeddings/`, sharing the existing daily AI budget.
 
 Verify `/health/` (app process), `/health/ready/` (database), home, catalogue pagination, PDF preview/download, administration, intelligent retrieval, and analytics. Test the AI opt-in and quota fallback with synthetic papers. Check that a private test paper is not accessible anonymously. Record the verified public URL only after these checks.
 

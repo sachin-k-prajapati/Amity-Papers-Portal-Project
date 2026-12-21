@@ -19,7 +19,15 @@
         <div><label for="year" class="block text-sm font-semibold mb-1">Examination year</label>
           <select id="year" name="year" class="border rounded-lg p-2 w-full"><option value="">All years</option>{% for year in years %}<option value="{{ year }}" {% if selected_year == year|stringformat:'s' %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></div>
       </div>
-      <label class="flex items-start gap-2 text-sm mt-4"><input type="checkbox" name="external" class="mt-1"> <span>Request an AI-generated answer. Your question and approved public excerpts may be sent to the configured AI provider. Avoid including personal or restricted information.</span></label>
+      <fieldset class="mt-5 border-t border-slate-200 pt-4">
+        <legend class="font-semibold text-sm">Search mode</legend>
+        <div class="grid gap-3 md:grid-cols-3 mt-2">
+          <label class="border rounded-lg p-3 flex gap-2 items-start"><input type="radio" name="mode" value="keyword" {% if mode == 'keyword' %}checked{% endif %}><span><strong class="block">Keyword</strong><span class="text-sm text-slate-600">Exact terms · no AI calls</span></span></label>
+          <label class="border rounded-lg p-3 flex gap-2 items-start"><input type="radio" name="mode" value="semantic" {% if mode == 'semantic' %}checked{% endif %}><span><strong class="block">Concept search</strong><span class="text-sm text-slate-600">Find related meanings</span></span></label>
+          <label class="border rounded-lg p-3 flex gap-2 items-start"><input type="radio" name="mode" value="answer" {% if mode == 'answer' %}checked{% endif %}><span><strong class="block">AI answer</strong><span class="text-sm text-slate-600">Summary with citations</span></span></label>
+        </div>
+        <p class="text-xs text-slate-600 mt-3">Concept search sends your query to the AI provider. AI answers also send approved public excerpts. Avoid personal information.</p>
+      </fieldset>
       <button type="submit" class="mt-5 bg-cyan-900 hover:bg-cyan-800 text-white rounded-lg px-5 py-3 font-semibold">Search documents</button>
     </form>
     {% if error %}<p role="alert" class="p-4 bg-red-50 text-red-800 rounded-lg mb-5">{{ error }}</p>{% endif %}
@@ -28,11 +36,12 @@
         <h2 class="text-xl font-semibold">{% if result.mode == 'generated' %}AI-generated answer{% elif result.mode == 'insufficient_evidence' %}Insufficient evidence{% else %}Retrieved evidence{% endif %}</h2>
         <p class="text-sm text-slate-600 mt-1">{{ result.retrieval|title }} retrieval</p>
         <p class="whitespace-pre-wrap mt-4 leading-relaxed">{{ result.answer }}</p>
+        {% if result.citations %}<div class="mt-4 flex flex-wrap gap-2" aria-label="Answer citations">{% for number in result.citations %}<a href="#source-{{ number }}" class="rounded-md border border-cyan-800 text-cyan-900 px-3 py-1 hover:bg-cyan-50">Source {{ number }}</a>{% endfor %}</div>{% endif %}
       </article>
       {% if result.sources %}<h2 class="text-xl font-semibold mb-4">Source documents</h2>{% endif %}
       <div class="space-y-4">
       {% for source in result.sources %}
-        <article class="bg-white border border-slate-200 rounded-xl p-5">
+        <article id="source-{{ source.id }}" class="bg-white border border-slate-200 rounded-xl p-5">
           <div class="flex flex-wrap justify-between gap-2 mb-3">
             <h3 class="font-semibold">[{{ source.id }}] {{ source.subject_code }} · {{ source.title }}</h3>
             <a class="text-cyan-800 underline" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.year }}, page {{ source.page }} ↗</a>

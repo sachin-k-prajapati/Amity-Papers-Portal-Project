@@ -6,8 +6,19 @@
     <h1 class="text-4xl font-bold mb-2">Academic intelligence</h1>
     <p class="text-slate-600 mb-8">Catalogue coverage and observed patterns in indexed papers.</p>
     {% if error %}<p role="alert" class="bg-red-100 p-4">{{ error }}</p>{% else %}
+    <form method="get" class="bg-white border rounded-xl p-4 mb-6 grid gap-3 md:grid-cols-3 items-end">
+      <label class="text-sm font-semibold">Subject<select name="subject" class="block border rounded-lg p-2 mt-1 w-full"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject.id }}" {% if selected_subject == subject.id|stringformat:'s' %}selected{% endif %}>{{ subject.code }} — {{ subject.name }}</option>{% endfor %}</select></label>
+      <label class="text-sm font-semibold">Year<select name="year" class="block border rounded-lg p-2 mt-1 w-full"><option value="">All years</option>{% for year in years %}<option value="{{ year }}" {% if selected_year == year|stringformat:'s' %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></label>
+      <button class="bg-cyan-900 text-white rounded-lg p-2 font-semibold" type="submit">Apply filters</button>
+    </form>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <article class="bg-white rounded-xl border p-5"><p class="text-sm text-slate-600">Published papers</p><p class="text-3xl font-bold mt-2">{{ data.total_papers }}</p></article>
+      <article class="bg-white rounded-xl border p-5"><p class="text-sm text-slate-600">Indexed papers</p><p class="text-3xl font-bold mt-2">{{ data.indexed_papers }}</p></article>
+      <article class="bg-white rounded-xl border p-5"><p class="text-sm text-slate-600">Searchable passages</p><p class="text-3xl font-bold mt-2">{{ data.passages }}</p></article>
+      <article class="bg-white rounded-xl border p-5"><p class="text-sm text-slate-600">Semantic passages</p><p class="text-3xl font-bold mt-2">{{ data.semantic_passages }}</p><p class="text-xs text-slate-600 mt-2">{% widthratio data.semantic_passages data.passages 100 %}% coverage</p></article>
+    </div>
     <div class="grid md:grid-cols-2 gap-5 mb-6">
-      <article class="bg-white rounded-xl border p-6"><p class="text-sm text-slate-600">Published papers</p><p class="text-4xl font-bold mt-2">{{ data.total_papers }}</p></article>
+      <article class="bg-white rounded-xl border p-6"><h2 class="text-xl font-semibold mb-3">Top subjects</h2>{% for row in data.by_subject|slice:':6' %}<div class="flex justify-between gap-3 text-sm border-b py-2"><span>{{ row.subject_offering__subject__code }} · {{ row.subject_offering__subject__name }}</span><strong>{{ row.count }}</strong></div>{% empty %}<p>No published papers.</p>{% endfor %}</article>
       <article class="bg-white rounded-xl border p-6"><h2 class="font-semibold mb-3">Document processing status</h2><dl class="grid grid-cols-2 gap-2 text-sm">{% for state, count in data.index_statuses.items %}<dt>{{ state|title }}</dt><dd class="font-semibold">{{ count }}</dd>{% endfor %}</dl></article>
     </div>
     <div class="grid md:grid-cols-2 gap-5 mb-6">

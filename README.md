@@ -2,7 +2,7 @@
 
 **Academic Resource Discovery & Document Intelligence Platform**
 
-A Django and PostgreSQL platform for finding academic examination resources, viewing original papers and searching page-level document evidence. The project builds on the original Amity University Exam Repository, developed by Shikha Bhadoria and Sachin Prajapati.
+A Django and PostgreSQL platform for finding academic examination resources, viewing original papers and searching page-level document evidence. The project builds on the original Amity University Exam Repository. Authorship history is recorded in the repository commits.
 
 ## Capabilities
 
@@ -14,7 +14,9 @@ A Django and PostgreSQL platform for finding academic examination resources, vie
 - Historical paper coverage and repeated-question analytics grounded in indexed documents.
 - Document detail pages and review-only metadata candidates from the first extracted page.
 
-The local MVP has been tested on PostgreSQL and SQLite, including a passing GitHub Actions PostgreSQL/pgvector workflow. The public showcase deployment and live external AI/storage checks are pending authorized provider account access. A synthetic dataset is included for demonstration.
+**[Open the live application](https://amisangrah-intelligence.onrender.com/)** · [Intelligence](https://amisangrah-intelligence.onrender.com/intelligence/) · [Analytics](https://amisangrah-intelligence.onrender.com/analytics/)
+
+The live catalogue uses 199 authorized examination papers, OCR-derived page-level passages, persistent Neon PostgreSQL and Cloudinary PDF delivery. Search supports keyword matching, concept retrieval and optional AI answers with page citations. The project includes GitHub Actions tests with PostgreSQL/pgvector and a local synthetic dataset.
 
 ## Architecture
 
@@ -30,7 +32,7 @@ flowchart LR
     I --> P
 ```
 
-Recommended infrastructure for a low-traffic portfolio demo is Render Free, Neon Free in Singapore, Cloudinary Free and Cloudflare Workers AI Free. Free-tier quotas and service sleep behavior apply.
+The live app uses Render Free, Neon Free in Singapore, Cloudinary Free and Cloudflare Workers AI Free. The application enforces daily and per-session AI request budgets; keyword search and catalogue browsing do not use AI quota. Free-tier quotas and service sleep behavior apply. No provider secrets or production backups are stored in Git.
 
 ## Local quick start
 
@@ -49,7 +51,7 @@ python manage.py runserver
 
 Visit `http://127.0.0.1:8000/`, `/papers/`, `/intelligence/`, `/analytics/` and `/admin-aump/`. The default local configuration uses SQLite and private filesystem storage for synthetic development. To use PostgreSQL with pgvector locally, run `docker compose up --build` and `docker compose exec web python manage.py seed_showcase`.
 
-The showcase generator creates five original synthetic PDFs and never imports the university's existing backup. AI generation is disabled by default. Configure approved provider credentials using `.env.example`, then authorize only the intended documents.
+The showcase generator creates five original synthetic PDFs and never imports the university's existing backup. AI generation is disabled by default. Configure approved provider credentials using `.env.example`, then authorize only the intended documents. The staff semantic indexing page processes up to eight missing passages per request and resumes without repeating completed work.
 
 ## Verify
 

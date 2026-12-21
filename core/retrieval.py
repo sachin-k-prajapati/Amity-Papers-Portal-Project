@@ -113,8 +113,8 @@ def citation(chunk, number):
     }
 
 
-def answer_query(query, filters, external=False, scope=None):
-    chunks, retrieval_mode = retrieve(query, filters, semantic=external, scope=scope)
+def answer_query(query, filters, external=False, scope=None, semantic=False):
+    chunks, retrieval_mode = retrieve(query, filters, semantic=external or semantic, scope=scope)
     sources = [citation(chunk, number) for number, chunk in enumerate(chunks, 1)]
     result = {'mode': 'evidence', 'retrieval': retrieval_mode, 'answer': '', 'sources': sources, 'citations': []}
     if not sources:

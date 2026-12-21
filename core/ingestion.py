@@ -5,6 +5,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import F, Q
 from django.utils import timezone
 from pypdf import PdfReader
 
@@ -114,6 +115,50 @@ def _finish(paper_id, attempt, indexed_file, digest, size, pages, chunks, empty_
         return index.status
 
 
+def eligible_embedding_chunks():
+    return DocumentChunk.objects.filter(
+        paper__is_public=True, paper__allow_ai_processing=True,
+        paper__document_index__status__in=['ready', 'duplicate'],
+        paper__document_index__indexed_file=F('paper__file'),
+    )
+
+
+def pending_embedding_chunks(queryset):
+    model = settings.CLOUDFLARE_EMBEDDING_MODEL
+    return queryset.filter(Q(embedding__isnull=True) | ~Q(embedding_model=model))
+
+
+def embedding_progress():
+    eligible = eligible_embedding_chunks()
+    total = eligible.count()
+    pending = pending_embedding_chunks(eligible).count()
+    return {'total': total, 'embedded': total - pending, 'pending': pending}
+
+
+def embed_catalogue_batch():
+    """Embed at most eight eligible passages in one quota-counted provider request."""
+    pending = pending_embedding_chunks(eligible_embedding_chunks())
+    candidate_ids = list(pending.order_by('pk').values_list('pk', flat=True)[:8])
+    if not candidate_ids:
+        return 0
+    with transaction.atomic():
+        paper_ids = pending.filter(pk__in=candidate_ids).values_list('paper_id', flat=True)
+        # Lock papers first, the same order used during ingestion and file changes.
+        list(ExamPaper.objects.select_for_update().filter(pk__in=paper_ids).order_by('pk'))
+        batch = list(pending.filter(pk__in=candidate_ids).order_by('pk'))
+        if not batch:
+            return 0
+        try:
+            vectors = embed([chunk.text for chunk in batch])
+        except AIUnavailable:
+            return 0
+        for chunk, vector in zip(batch, vectors):
+            chunk.embedding = vector
+            chunk.embedding_model = settings.CLOUDFLARE_EMBEDDING_MODEL
+        DocumentChunk.objects.bulk_update(batch, ['embedding', 'embedding_model'])
+        return len(batch)
+
+
 def embed_paper(paper_id):
     """Embed only public, explicitly authorized papers. Re-run to resume partial work."""
     paper = ExamPaper.objects.filter(pk=paper_id, is_public=True, allow_ai_processing=True,
@@ -122,7 +167,7 @@ def embed_paper(paper_id):
         return 0
     model = settings.CLOUDFLARE_EMBEDDING_MODEL
     count = 0
-    queryset = DocumentChunk.objects.filter(paper=paper).exclude(embedding_model=model).order_by('pk')
+    queryset = pending_embedding_chunks(eligible_embedding_chunks().filter(paper=paper)).order_by('pk')
     while batch := list(queryset[:8]):
         # Check the approval and current file before each external request.
         if not ExamPaper.objects.filter(pk=paper_id, file=paper.file.name, is_public=True, allow_ai_processing=True).exists():
