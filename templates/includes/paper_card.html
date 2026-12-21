@@ -12,7 +12,7 @@
             </span>
         </div>
         
-        <h3 class="text-lg font-bold text-gray-800 mb-2 line-clamp-2">{{ paper.subject_offering.subject.name }}</h3>
+        <h3 class="text-lg font-bold text-gray-800 mb-2 line-clamp-2"><a class="hover:underline" href="{% url 'core:paper_detail' paper.id %}">{{ paper.subject_offering.subject.name }}</a></h3>
         
         <div class="flex items-center text-sm text-gray-600 mb-4 flex-wrap gap-y-1">
             <span class="mr-3 flex items-center font-medium">

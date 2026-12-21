@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Academic Analytics | AmiSangrah Intelligence{% endblock %}
+{% block content %}
+<section class="bg-slate-100 text-slate-900 min-h-screen">
+  <div class="container mx-auto px-4 py-12 max-w-6xl">
+    <h1 class="text-4xl font-bold mb-2">Academic intelligence</h1>
+    <p class="text-slate-600 mb-8">Catalogue coverage and observed patterns in indexed papers.</p>
+    {% if error %}<p role="alert" class="bg-red-100 p-4">{{ error }}</p>{% else %}
+    <form method="get" class="bg-white border rounded-xl p-4 mb-6 grid gap-3 md:grid-cols-3 items-end">
+      <label class="text-sm font-semibold">Subject<select name="subject" class="block border rounded-lg p-2 mt-1 w-full"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject.id }}" {% if selected_subject == subject.id|stringformat:'s' %}selected{% endif %}>{{ subject.code }} — {{ subject.name }}</option>{% endfor %}</select></label>
+      <label class="text-sm font-semibold">Year<select name="year" class="block border rounded-lg p-2 mt-1 w-full"><option value="">All years</option>{% for year in years %}<option value="{{ year }}" {% if selected_year == year|stringformat:'s' %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></label>
+      <button class="bg-cyan-900 text-white rounded-lg p-2 font-semibold" type="submit">Apply filters</button>
+    </form>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <article class="bg-white rounded-xl border p-5"><p class="text-sm text-slate-600">Published papers</p><p class="text-3xl font-bold mt-2">{{ data.total_papers }}</p></article>
+      <article class="bg-white rounded-xl border p-5"><p class="text-sm text-slate-600">Indexed papers</p><p class="text-3xl font-bold mt-2">{{ data.indexed_papers }}</p></article>
+      <article class="bg-white rounded-xl border p-5"><p class="text-sm text-slate-600">Searchable passages</p><p class="text-3xl font-bold mt-2">{{ data.passages }}</p></article>
+      <article class="bg-white rounded-xl border p-5"><p class="text-sm text-slate-600">Semantic passages</p><p class="text-3xl font-bold mt-2">{{ data.semantic_passages }}</p><p class="text-xs text-slate-600 mt-2">{% widthratio data.semantic_passages data.passages 100 %}% coverage</p></article>
+    </div>
+    <div class="grid md:grid-cols-2 gap-5 mb-6">
+      <article class="bg-white rounded-xl border p-6"><h2 class="text-xl font-semibold mb-3">Top subjects</h2>{% for row in data.by_subject|slice:':6' %}<div class="flex justify-between gap-3 text-sm border-b py-2"><span>{{ row.subject_offering__subject__code }} · {{ row.subject_offering__subject__name }}</span><strong>{{ row.count }}</strong></div>{% empty %}<p>No published papers.</p>{% endfor %}</article>
+      <article class="bg-white rounded-xl border p-6"><h2 class="font-semibold mb-3">Document processing status</h2><dl class="grid grid-cols-2 gap-2 text-sm">{% for state, count in data.index_statuses.items %}<dt>{{ state|title }}</dt><dd class="font-semibold">{{ count }}</dd>{% endfor %}</dl></article>
+    </div>
+    <div class="grid md:grid-cols-2 gap-5 mb-6">
+      <article class="bg-white rounded-xl border p-6"><h2 class="text-xl font-semibold mb-4">Papers by year</h2>
+        {% for row in data.by_year %}<div class="flex items-center gap-3 mb-3"><span class="w-12">{{ row.year }}</span><div class="flex-1 bg-slate-100 rounded h-2"><div class="bg-cyan-700 rounded h-2" style="width:{% widthratio row.count data.total_papers 100 %}%"></div></div><span>{{ row.count }}</span></div>{% empty %}<p class="text-slate-600">No published papers.</p>{% endfor %}</article>
+      <article class="bg-white rounded-xl border p-6"><h2 class="text-xl font-semibold mb-4">Frequently occurring question keywords</h2>
+        {% for term, count in data.topic_keywords %}<p class="flex justify-between border-b py-2"><span>{{ term }}</span><span>{{ count }}</span></p>{% empty %}<p class="text-slate-600">Index papers to see question keywords.</p>{% endfor %}</article>
+    </div>
+    <article class="bg-white rounded-xl border p-6 mb-6"><h2 class="text-xl font-semibold mb-4">Repeated questions</h2>
+      <p class="text-sm text-slate-600 mb-4">Exact normalized question lines that appear in at least two papers. Historical repetition does not guarantee future examination questions.</p>
+      {% for question in data.repeated_questions %}<div class="border-t py-4"><p class="font-semibold">{{ question.text }}</p><p class="text-sm">Found in {{ question.papers }} papers</p><div class="flex flex-wrap gap-3 mt-2">{% for source in question.sources %}<a class="text-cyan-800 underline text-sm" href="{% url 'core:preview_paper' source.paper_id %}#page={{ source.page }}" target="_blank" rel="noopener noreferrer">Paper {{ source.paper_id }}, page {{ source.page }}</a>{% endfor %}</div></div>{% empty %}<p class="text-slate-600">No repeated question lines identified in the indexed corpus.</p>{% endfor %}
+    </article>
+    <article class="bg-white rounded-xl border p-6"><h2 class="text-xl font-semibold mb-4">Subject and year coverage</h2><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100"><tr><th class="p-3">Subject</th><th class="p-3">Year</th><th class="p-3">Papers</th></tr></thead><tbody>{% for row in data.coverage %}<tr class="border-b"><td class="p-3">{{ row.subject_offering__subject__code }} · {{ row.subject_offering__subject__name }}</td><td class="p-3">{{ row.year }}</td><td class="p-3">{{ row.count }}</td></tr>{% empty %}<tr><td class="p-3" colspan="3">No records.</td></tr>{% endfor %}</tbody></table></div></article>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+services:
+  database:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: amisangrah
+      POSTGRES_USER: amisangrah
+      POSTGRES_PASSWORD: local-development-only
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U amisangrah -d amisangrah]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build: .
+    environment:
+      ENVIRONMENT: development
+      DEBUG: 'false'
+      DJANGO_SECRET_KEY: local-development-only
+      DATABASE_URL: postgresql://amisangrah:local-development-only@database:5432/amisangrah
+      USE_CLOUDINARY: 'false'
+      ALLOWED_HOSTS: localhost,127.0.0.1
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:8000:8000'
+    volumes:
+      - paper-data:/app/private_media
+volumes:
+  postgres-data:
+  paper-data:

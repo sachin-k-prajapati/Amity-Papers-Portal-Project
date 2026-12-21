@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Home | Ami Sangrah{% endblock %}
+{% block title %}Home | AmiSangrah Intelligence{% endblock %}
 
 {% block content %}
 <!-- Hero Section with Gradient -->
@@ -9,23 +9,23 @@
        style="background-image: url('{% static 'images/amity_bg.png' %}')"></div>
   
   <div class="container mx-auto px-4 text-center relative z-10">
-    <h1 class="text-6xl md:text-6xl font-bold mb-6 animate-fade-in">
-      Amity University Exam Repository
+    <h1 class="text-4xl md:text-6xl font-bold mb-6 animate-fade-in">
+      AmiSangrah Intelligence
     </h1>
     <p class="text-2xl font-semibold mb-8 max-w-2xl mx-auto">
-      Access {{ total_papers|default:"10,000" }}+ Previous Years Papers
+      Discover, search and explore {{ total_papers }} academic exam papers.
     </p>
     
     <!-- Smart Search Container -->
     <div class="max-w-2xl mx-auto relative z-50">
-      <div class="relative">
+      <form class="relative" action="{% url 'core:paper_list' %}" method="get">
         <input type="text" name="q" id="smart-search"
               class="w-full placeholder-slate-950 py-4 px-6 bg-sky-100 rounded-full shadow-inner focus:outline-none text-gray-950 pr-12 transition-all duration-300 border-4 border-cyan-950 focus:ring-4 focus:ring-sky-700"
               placeholder="Search Papers... (e.g., 'CSE401', 'Java Programming')">
         <button type="submit" class="absolute right-3 top-3 text-gray-700 p-2 rounded-full hover:bg-lime-200 transition">
           <i class="fas fa-search"></i>
         </button>
-      </div>
+      </form>
       
       <!-- Updated Suggestions Container -->
       <div id="search-suggestions"
@@ -37,31 +37,32 @@
     <!-- Stats Bar -->
     <div class="mt-12 flex flex-wrap justify-center gap-4">
       <div class="stat-box">
-        <div class="text-3xl font-bold">{{ total_papers|default:"10,000+" }}</div>
-        <div class="text-sm opacity-100">Exam Papers</div>
+        <div class="text-3xl font-bold">{{ total_papers }}</div>
+        <div class="text-sm opacity-100">Exam Paper{{ total_papers|pluralize }}</div>
       </div>
       <div class="stat-box">
-        <div class="text-3xl font-bold">{{ total_subjects|default:"500+" }}</div>
-        <div class="text-sm opacity-100">Subjects</div>
+        <div class="text-3xl font-bold">{{ total_subjects }}</div>
+        <div class="text-sm opacity-100">Subject{{ total_subjects|pluralize }}</div>
       </div>
       <div class="stat-box">
-        <div class="text-3xl font-bold">{{ total_institutes|default:"20+" }}</div>
-        <div class="text-sm opacity-100">Institutes</div>
+        <div class="text-3xl font-bold">{{ total_institutes }}</div>
+        <div class="text-sm opacity-100">Institute{{ total_institutes|pluralize }}</div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ASET Section -->
-<section class="py-16 bg-gradient-to-r from-blue-50 to-blue-100 relative" id="aset-section">
+{% if aset_programs %}
+<section class="py-16 relative" id="aset-section">
   <div class="container mx-auto px-4 relative z-10">
-    <h3 class="text-5xl font-serif text-center text-white mb-8">ASET - Amity School of Engineering & Technology</h3>
-    <p class="text-center text-white mb-12 max-w-3xl mx-auto">
+    <h2 class="text-3xl font-bold text-center text-white mb-4">Amity School of Engineering &amp; Technology</h2>
+    <p class="text-center text-slate-100 mb-8 max-w-3xl mx-auto">
       All programs offered by ASET. Click on any program to view its papers.
     </p>
     <div class="flex flex-wrap justify-center gap-6">
       {% for program in aset_programs %}
-      <button onclick="openSemesterPopup('{{ program.id }}', '{{ program.name }}')"
+      <button type="button" data-program-id="{{ program.id }}" data-program-name="{{ program.name }}" onclick="openSemesterPopup(this.dataset.programId, this.dataset.programName)"
               class="bg-gradient-to-r from-yellow-400 to-yellow-500 text-sky-900 font-semibold text-lg py-4 px-6 rounded-lg shadow-lg transform transition-transform duration-300 hover:scale-105 hover:shadow-2xl">
         {{ program.name }}
       </button>
@@ -69,19 +70,19 @@
     </div>
   </div>
 </section>
+{% endif %}
 
 <!-- Announcement Box -->
 <div class="container mx-auto px-4 py-8">
   <div class="mt-12 bg-gradient-to-br from-yellow-100 to-white text-sky-950 border-l-4 border-yellow-500 rounded-md p-4 shadow-md hover:shadow-lg transition">
     <h3 class="text-lg font-bold mb-1 flex items-center gap-2">
-      📘 What to Study Guide <span class="text-lg bg-yellow-400 text-sky-900 px-2 py-0.5 rounded-full animate-pulse">Coming Soon</span>
+      Explore academic intelligence
     </h3>
     <p class="text-sm text-gray-700 font-mono mb-3">
-      We're building a smart feature that analyzes past papers and highlights high-weightage topics for better focused preparation.
+      Search indexed papers by concept, review evidence at the original page and explore historical question patterns.
     </p>
-    <a href="{% url 'core:paper_list' %}" class="inline-block bg-yellow-400 hover:bg-yellow-500 text-sky-950 font-medium px-4 py-2 rounded transition">
-      🔍 Browse Past Papers
-    </a>
+    <a href="{% url 'core:intelligence' %}" class="inline-block bg-yellow-400 hover:bg-yellow-500 text-sky-950 font-medium px-4 py-2 rounded transition">Intelligent Search</a>
+    <a href="{% url 'core:analytics' %}" class="inline-block border border-sky-900 text-sky-950 font-medium px-4 py-2 rounded transition">Academic Analytics</a>
   </div>
 </div>
 
@@ -94,26 +95,15 @@
         
         <!-- Glimpse / Preview Section -->
         <div class="bg-white text-sky-950 rounded-lg p-4 shadow-md">
-          <h3 class="text-lg font-semibold mb-2">📚 Filter Preview</h3>
+          <h3 class="text-lg font-semibold mb-2">Academic catalogue</h3>
           <p class="text-sm mb-4">
-            Filtering for easy paper discovery. Here's a sneak peek:
+            Choose an institute and refine your search by programme, semester, subject or year.
           </p>
-
-          <!-- Static Preview Image or Dummy UI -->
-          <div class="relative group mb-4 rounded-xl overflow-hidden border border-gray-300 shadow transition duration-300 hover:shadow-xl cursor-pointer">
-            <img src="{% static 'images/filter-preview.png' %}" alt="Filter Preview" class="w-full h-auto transition duration-300 group-hover:blur-sm group-hover:brightness-90">
-            
-            <!-- Overlay text on hover -->
-            <div class="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 bg-black bg-opacity-40">
-              <span class="text-white text-sm font-semibold bg-sky-700 bg-opacity-80 px-4 py-2 rounded shadow-lg">
-                Filter Preview
-              </span>
-            </div>
-
+          <div class="divide-y mb-4">
+            {% for institute in institutes %}<a class="block py-3 hover:underline" href="{% url 'core:paper_list' %}?institute={{ institute.slug|urlencode }}"><span class="font-semibold">{{ institute.name }}</span><span class="block text-sm text-slate-500">{{ institute.paper_count }} paper{{ institute.paper_count|pluralize }}</span></a>{% empty %}<p class="text-slate-600 py-3">No institutes available yet.</p>{% endfor %}
           </div>
-
           <a href="{% url 'core:paper_list' %}" class="inline-block bg-yellow-400 hover:bg-yellow-500 text-sky-950 font-medium px-4 py-2 rounded transition">
-            🔍 Try Papers' Filter
+            Browse all papers
           </a>
         </div>
       </div>
@@ -128,7 +118,7 @@
         {% for paper in recent_papers %}
         <div class="paper-card bg-sky-100 rounded-xl shadow-lg p-6 border border-gray-100 flex flex-col justify-between transition-transform duration-300 hover:scale-105 hover:shadow-2xl">
           <div>
-            <h3 class="text-lg font-semibold text-cyan-800 mb-2">{{ paper.subject_offering.subject.name }}</h3>
+            <h3 class="text-lg font-semibold text-cyan-800 mb-2"><a href="{% url 'core:paper_detail' paper.id %}" class="hover:underline">{{ paper.subject_offering.subject.name }}</a></h3>
             <p class="text-sm text-gray-800 mb-1">{{ paper.subject_offering.semester.program.name }}</p>
           </div>
           <div class="mt-4 flex justify-between items-center">
@@ -140,7 +130,7 @@
             </a>
           </div>
         </div>
-        {% endfor %}
+        {% empty %}<p class="text-white">No published papers yet.</p>{% endfor %}
       </div>
     </div>
   </div>
@@ -209,16 +199,16 @@ document.getElementById('smart-search').addEventListener('input', debounce(funct
         suggestions.innerHTML = data.map(item => `
           <div class="block px-4 py-3 hover:bg-gray-100 border-b border-gray-100 last:border-0 transition-colors">
             <div class="flex gap-2">
-              <button class="preview-btn text-xs bg-yellow-300 mx-auto text-green-900 px-2 py-1 rounded hover:bg-yellow-400" data-pdf-url="${item.preview_url}">
+              <button class="preview-btn text-xs bg-yellow-300 mx-auto text-green-900 px-2 py-1 rounded hover:bg-yellow-400" data-pdf-url="${paperUrl(item.preview_url)}">
                 <i class="fas fa-eye mr-1"></i> Preview
               </button>
-              <a href="${item.download_url}" class="text-xs bg-sky-950 mx-auto text-sky-50 px-2 py-1 rounded hover:bg-lime-900">
+              <a href="${paperUrl(item.download_url)}" class="text-xs bg-sky-950 mx-auto text-sky-50 px-2 py-1 rounded hover:bg-lime-900">
                 <i class="fas fa-download mr-1"></i> Download
               </a>
             </div>
-            <div class="font-medium text-blue-600">${item.subject_code} • ${item.subject} • ${item.year}</div>
+            <div class="font-medium text-blue-600">${escapeHtml(item.subject_code)} • ${escapeHtml(item.subject)} • ${escapeHtml(item.year)}</div>
             <div class="text-sm text-gray-500 mb-2">
-              ${item.program} • ${item.semester}-SEM • ${item.institute}
+              ${escapeHtml(item.program)} • ${escapeHtml(item.semester)}-SEM • ${escapeHtml(item.institute)}
             </div>
           </div>
         `).join('');
@@ -325,7 +315,7 @@ function selectSemester(semesterId, semesterName) {
           data.subjects.forEach(subject => {
             const label = document.createElement('label');
             label.className = 'inline-flex items-center mr-3 mb-2';
-            label.innerHTML = `<input type="checkbox" name="subject" value="${subject.id}" class="subject-checkbox mr-2"> ${subject.code} - ${subject.name}`;
+            label.innerHTML = `<input type="checkbox" name="subject" value="${subject.id}" class="subject-checkbox mr-2"> ${escapeHtml(subject.code)} - ${escapeHtml(subject.name)}`;
             subjectFilter.appendChild(label);
           });
         } else {
@@ -364,7 +354,7 @@ function selectSemester(semesterId, semesterName) {
           uniqueSubjects.forEach(subject => {
             const label = document.createElement('label');
             label.className = 'inline-flex items-center mr-3 mb-2';
-            label.innerHTML = `<input type="checkbox" name="subject" value="${subject.id}" class="subject-checkbox mr-2"> ${subject.code} - ${subject.name}`;
+            label.innerHTML = `<input type="checkbox" name="subject" value="${subject.id}" class="subject-checkbox mr-2"> ${escapeHtml(subject.code)} - ${escapeHtml(subject.name)}`;
             subjectFilter.appendChild(label);
           });
         } else {
@@ -391,6 +381,7 @@ function submitFilters() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'X-CSRFToken': document.querySelector('meta[name=csrf-token]').content,
     },
     body: JSON.stringify({
       years: selectedYears,

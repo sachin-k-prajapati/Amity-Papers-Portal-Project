@@ -1,149 +1,75 @@
-# Amity University Exam Repository
+# AmiSangrah Intelligence
 
-A web platform built using Django that provides Amity University students with access to previous year question papers across all semesters and subjects.
-Developed by: **Shikha Bhadoria** and **Sachin Prajapati**
+**Academic Resource Discovery & Document Intelligence Platform**
 
----
+A Django and PostgreSQL platform for finding academic examination resources, viewing original papers and searching page-level document evidence. The project builds on the original Amity University Exam Repository. Authorship history is recorded in the repository commits.
 
-## Table of Contents
+## Capabilities
 
-- [About the Project](#about-the-project)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [How to Run Locally](#how-to-run-locally)
-- [Installation &amp; Run Instructions](#installation--run-instructions)
-- [API Endpoints](#api-endpoints)
-- [Future Enhancement](#future-enhancement)
-- [Contributing](#contributing)
-- [License](#license)
+- Academic catalogue with institute, programme, semester, subject, year and examination-type relationships.
+- Case-insensitive subject-code and subject-name search, multi-select filters, pagination, PDF preview and download.
+- Staff administration, validated PDF uploads, SHA-256 duplicate checks and public/private visibility controls.
+- Retryable text extraction, page-level chunks, PostgreSQL full-text search and optional pgvector semantic retrieval.
+- Configurable Cloudflare Workers AI and Groq generation with citations validated against retrieved sources and a keyword/evidence fallback.
+- Historical paper coverage and repeated-question analytics grounded in indexed documents.
+- Document detail pages and review-only metadata candidates from the first extracted page.
 
----
+**[Open the live application](https://amisangrah-intelligence.onrender.com/)** · [Intelligence](https://amisangrah-intelligence.onrender.com/intelligence/) · [Analytics](https://amisangrah-intelligence.onrender.com/analytics/)
 
-## About the Project
+The live catalogue uses 199 authorized examination papers, OCR-derived page-level passages, persistent Neon PostgreSQL and Cloudinary PDF delivery. Search supports keyword matching, concept retrieval and optional AI answers with page citations. The project includes GitHub Actions tests with PostgreSQL/pgvector and a local synthetic dataset.
 
-This platform helps Amity students access and filter previous year question papers quickly.
-It allows users to browse papers by semester, subject, and type, making exam preparation more efficient and focused.
+## Architecture
 
----
-
-## Features
-
-- Browse question papers by semester and subject
-- Upload and organize papers
-- Search and filter functionality
-- Simple, responsive user interface
-
----
-
-## Tech Stack
-
-- ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-- ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-- ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-- ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-- ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-- ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
-- ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
-- ![PyPDF2](https://img.shields.io/badge/PyPDF2-FFD43B?style=for-the-badge&logo=python&logoColor=black)
-- ![python-decouple](https://img.shields.io/badge/python--decouple-3776AB?style=for-the-badge&logo=python&logoColor=white)
-- ![dj-database-url](https://img.shields.io/badge/dj--database--url-003B57?style=for-the-badge&logo=python&logoColor=white)
-
----
-
-# How to Run Locally
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/amity-exam-repo.git
-
-   ```
-
----
-
-# Installation & Run Instructions
-
-## 1. Navigate to the project directory:
-
-```bash
-cd amity-exam-repo
+```mermaid
+flowchart LR
+    U[Student / administrator] --> W[Django + Gunicorn]
+    W --> P[(PostgreSQL / Neon)]
+    W --> C[Cloudinary authenticated PDF storage]
+    W --> R[Hybrid retrieval]
+    R --> P
+    R --> A[Cloudflare Workers AI / Groq]
+    I[Ingestion management command] --> C
+    I --> P
 ```
 
-## 2. Create and activate a virtual environment:
+The live app uses Render Free, Neon Free in Singapore, Cloudinary Free and Cloudflare Workers AI Free. The application enforces daily and per-session AI request budgets; keyword search and catalogue browsing do not use AI quota. Free-tier quotas and service sleep behavior apply. No provider secrets or production backups are stored in Git.
+
+## Local quick start
 
 ```bash
-python -m venv venv
-source venv/bin/activate        # For Windows: venv\Scripts\activate
-```
-
-## 3. Install the dependencies:
-
-```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-## 4. Apply the migrations:
-
-```bash
+npm ci
+npm run build-css-prod
 python manage.py migrate
-```
-
-## 5. Run the development server:
-
-```bash
+python manage.py seed_showcase
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
-## 6. Open the project in your browser
+Visit `http://127.0.0.1:8000/`, `/papers/`, `/intelligence/`, `/analytics/` and `/admin-aump/`. The default local configuration uses SQLite and private filesystem storage for synthetic development. To use PostgreSQL with pgvector locally, run `docker compose up --build` and `docker compose exec web python manage.py seed_showcase`.
+
+The showcase generator creates five original synthetic PDFs and never imports the university's existing backup. AI generation is disabled by default. Configure approved provider credentials using `.env.example`, then authorize only the intended documents. The staff semantic indexing page processes up to eight missing passages per request and resumes without repeating completed work.
+
+## Verify
 
 ```bash
-http://127.0.0.1:8000
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
+python manage.py evaluate_retrieval
 ```
 
----
+## Engineering documentation
 
-# API Endpoints
+- [Project audit](docs/PROJECT_AUDIT.md) and [architecture](docs/ARCHITECTURE.md)
+- [Database design](docs/DATABASE_DESIGN.md) and [backup/restore](docs/DATABASE_BACKUP_RESTORE.md)
+- [AI architecture](docs/AI_ARCHITECTURE.md) and [API documentation](docs/API_DOCUMENTATION.md)
+- [Deployment](docs/DEPLOYMENT.md), [security](docs/SECURITY.md) and [tests](docs/TESTING.md)
+- [Measured performance](docs/PERFORMANCE_REPORT.md), [interview guide](docs/INTERVIEW_GUIDE.md) and [changelog](docs/CHANGELOG.md)
 
-### `/api/search/`
+## License and ownership
 
-- **GET**: Search papers by subject code or name.
-
-### `/api/subjects/`
-
-- **GET**: Fetch subjects for a specific semester.
-
-### `/api/papers/`
-
-- **GET**: Fetch years for a specific semester.
-
-### `/generate-report/`
-
-- **POST**: Generate a report based on semester, year, and subject filters.
-
----
-
-# Future Enhancement
-
-We plan to integrate a Machine Learning model to analyze the uploaded question papers and identify the most frequently repeated questions across subjects and semesters.
-This feature aims to help students prioritize important topics during their exam preparation.
-
----
-
-# Contributing
-
-We welcome contributions to improve the Amity Papers Portal Project! 🎉
-
-### How to Contribute
-
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix:
-   ```bash
-   git checkout -b feature-name
-
-
-   ```
-
----
-
-# License
-
-This project is licensed under the MIT License. See the `LICENSE` file for details.
+The original README referenced the MIT License, but the baseline repository had no license file. Licensing should be confirmed with the project owners before a license is added. Academic PDFs are subject to their owners' permissions; the included synthetic questions are clearly labelled demonstration content.

@@ -1,0 +1,10 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<h1>Semantic indexing</h1>
+<p>{{ progress.embedded }} of {{ progress.total }} authorized passages have semantic embeddings.</p>
+<progress value="{{ progress.embedded }}" max="{{ progress.total|default:1 }}"></progress>
+<p>Each batch processes up to eight missing passages with one quota-counted AI request.</p>
+{% if paused %}<p role="alert">Indexing paused. Check the provider or daily request limit before retrying.</p>{% endif %}
+{% if progress.pending %}<form method="post">{% csrf_token %}<button type="submit" class="button">Process next batch</button></form>{% else %}<p>Indexing is complete.</p>{% endif %}
+<p><a href="{% url 'admin:core_documentindex_changelist' %}">Return to document indexes</a></p>
+{% endblock %}

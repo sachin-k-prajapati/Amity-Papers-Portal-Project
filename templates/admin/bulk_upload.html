@@ -61,26 +61,27 @@
                 <div>
                     <label class="required" for="id_files">Files:</label>
                     <div class="file-upload-area">
-                        <input type="file" name="files" id="id_files" multiple accept=".pdf,.doc,.docx" required>
+                        <input type="file" name="files" id="id_files" multiple accept=".pdf,application/pdf" required>
                         <p style="margin: 10px 0 0 0; color: #666;">
                             Select multiple PDF files (hold Ctrl/Cmd to select multiple)
                         </p>
                     </div>
                 </div>
             </div>
+            <div class="form-row"><label><input type="checkbox" name="publish"> Publish these authorized papers in the public catalogue</label></div>
         </fieldset>
 
         <div class="help-text">
             <h4>Automatic Detection:</h4>
             <ul>
-                <li><strong>Year:</strong> Extracts 4-digit years (2020-2030) from filename</li>
+                <li><strong>Year:</strong> Uses a four-digit examination year from each filename. Files without a year require individual upload.</li>
                 <li><strong>Paper Type:</strong> Detects keywords in filename:
                     <ul style="margin-top: 5px;">
                         <li>"back", "backpaper", "bp", "compartment", "reappear" → Back Paper</li>
                         <li>Default → End Sem</li>
                     </ul>
                 </li>
-                <li><strong>File Naming:</strong> Saves as "SUBJECTCODE_SUBJECTNAME_YEAR_TYPE_PROGRAM.pdf"</li>
+                <li>Files are validated and checked for exact duplicates. External AI processing requires separate approval.</li>
             </ul>
         </div>
 

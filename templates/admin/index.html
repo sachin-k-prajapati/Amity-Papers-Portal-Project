@@ -48,6 +48,7 @@
     <a href="{% url 'admin:core_semester_changelist' %}" class="shortcut-button">
         | Manage Semesters
     </a>
+    {% if perms.core.change_documentindex and perms.core.change_exampaper %}<a href="{% url 'admin:core_documentindex_embeddings' %}" class="shortcut-button">| Semantic indexing</a>{% endif %}
 </div>
 
 {{ block.super }}
