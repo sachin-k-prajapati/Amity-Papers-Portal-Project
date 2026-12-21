@@ -9,6 +9,7 @@ Audit date: 2026-12-21. Baseline: `f5311a1` on `main`, remote `sachin-k-prajapat
 - Restored a separate copy into an isolated PostgreSQL 17.4 cluster on loopback. Provider-specific ownership, grants, and default privileges were stripped from the temporary copy. No original or production database was modified.
 - Restored database size: 9,456,787 bytes (including database catalog overhead). Restored counts: 1 institute, 2 programs, 16 semesters, 110 subjects, 107 offerings, 199 papers. No duplicate program/name or subject/semester combinations and no orphaned paper-to-offering references were detected. The local server lacks the vector extension; Neon supports it.
 - Existing Cloudinary asset identifiers are preserved. Actual cloud asset availability, access rights and publication permission require verification with the authorized account.
+- Git history contains earlier revisions of `db.sqlite3` (commits `e185734`, `d460c47`, `2429a21`, `92c0733`). No historical database contents were printed or exported. Review historical exposure and rotate any credentials or accounts affected. History was preserved.
 
 ## Baseline and findings
 

@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: amisangrah-intelligence
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: feature/amisangrah-intelligence
+    healthCheckPath: /health/
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: USE_CLOUDINARY
+        value: 'true'
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: AI_PROVIDER
+        value: cloudflare
+      - key: AI_EMBEDDING_PROVIDER
+        value: cloudflare
+      - key: AI_FALLBACK_PROVIDER
+        value: disabled
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_AI_TOKEN
+        sync: false
+      - key: AI_REQUESTS_PER_DAY
+        value: '100'
+      - key: AI_REQUESTS_PER_SESSION
+        value: '10'
