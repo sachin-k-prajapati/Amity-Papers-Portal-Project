@@ -4,18 +4,20 @@
             <i class="fas fa-filter mr-2 text-sky-800"></i>
             Filter Papers
         </h2>
-        <button id="clear-filters" class="text-sm text-sky-950 hover:text-blue-800 flex items-center">
+        <a id="clear-filters" href="{% url 'core:paper_list' %}" class="text-sm text-sky-950 hover:text-blue-800 flex items-center">
             <i class="fas fa-sync-alt mr-1"></i> Reset
-        </button>
+        </a>
     </div>
     
     <!-- Institute → Program → Semester Cascade -->
     <div class="space-y-6">
+        <div><label class="block font-medium mb-2 text-gray-900" for="catalogue-query">Search subject code or name</label>
+          <input id="catalogue-query" name="q" value="{{ query }}" maxlength="100" class="input w-full rounded-lg border bg-sky-100" placeholder="e.g. DBMS"></div>
         <!-- Institute with loading indicator -->
         <div>
             <label class="block font-medium mb-2 text-gray-900">Institute</label>
             <div class="relative">
-                <select id="institute-filter" class="select bg-sky-100 border-slate-950 rounded-lg border-2 w-full">
+                <select name="institute" id="institute-filter" class="select bg-sky-100 border-slate-950 rounded-lg border-2 w-full">
                     <option value="">All Institutes</option>
                     {% for institute in institutes %}
                     <option value="{{ institute.slug }}" 
@@ -34,7 +36,7 @@
         <div id="program-filter-container">
             <label class="block font-medium mb-2 text-gray-900">Program</label>
             <div class="relative">
-                <select id="program-filter" class="select bg-sky-100 border-slate-950 rounded-lg border-2 w-full" {% if not selected_institute %}disabled{% endif %}>
+                <select name="program" id="program-filter" class="select bg-sky-100 border-slate-950 rounded-lg border-2 w-full" {% if not selected_institute %}disabled{% endif %}>
                     {% if selected_institute %}
                         <option value="">All Programs</option>
                         {% for program in programs %}
@@ -56,7 +58,7 @@
         <div id="semester-filter-container">
             <label class="block font-medium mb-2 text-gray-900">Semester</label>
             <div class="relative">
-                <select id="semester-filter" class="select bg-sky-100 border-slate-950 rounded-lg border-2 w-full" {% if not selected_program %}disabled{% endif %}>
+                <select name="semester" id="semester-filter" class="select bg-sky-100 border-slate-950 rounded-lg border-2 w-full" {% if not selected_program %}disabled{% endif %}>
                     {% if selected_program %}
                         <option value="">All Semesters</option>
                         {% for semester in semesters %}
@@ -78,7 +80,7 @@
         <div>
             <div class="flex justify-between items-center mb-2">
                 <label class="block font-medium text-gray-900">Year</label>
-                <button id="toggle-years" class="text-xs text-sky-950 hover:text-blue-800">Toggle All</button>
+                <button type="button" id="toggle-years" class="text-xs text-sky-950 hover:text-blue-800">Toggle All</button>
             </div>
             <div class="relative mb-2">
                 <input type="text" id="year-search" placeholder="Search years..." 
@@ -86,7 +88,7 @@
                        value="{{ year_query|default:'' }}">
                 <i class="fas fa-search absolute left-2 top-1 text-gray-400 text-sm"></i>
             </div>
-            <div class="max-h-48 overflow-y-auto p-2 bg-sky-100 border-slate-950 border-2 rounded-lg ">
+            <div id="year-options" class="max-h-48 overflow-y-auto p-2 bg-sky-100 border-slate-950 border-2 rounded-lg ">
                 {% if years %}
                     {% for year in years %}
                     <label class="flex items-center py-1 px-2 hover:bg-gray-100 rounded transition-colors year-option">
@@ -112,7 +114,7 @@
         <div>
             <div class="flex justify-between items-center mb-2">
                 <label class="block font-medium text-gray-900">Subject</label>
-                <button id="toggle-subjects" class="text-xs text-sky-950 hover:text-blue-800">Toggle All</button>
+                <button type="button" id="toggle-subjects" class="text-xs text-sky-950 hover:text-blue-800">Toggle All</button>
             </div>
             <div class="relative mb-2">
                 <input type="text" id="subject-search" placeholder="Search subjects..." 
@@ -120,7 +122,7 @@
                        value="{{ subject_query|default:'' }}">
                 <i class="fas fa-search absolute left-2 top-1 text-gray-400 text-sm"></i>
             </div>
-            <div class="max-h-48 overflow-y-auto p-2 bg-sky-100 border-slate-950 border-2 rounded-lg">
+            <div id="subject-options" class="max-h-48 overflow-y-auto p-2 bg-sky-100 border-slate-950 border-2 rounded-lg">
                 {% if subjects %}
                     {% for subject in subjects %}
                     <label class="subject-option flex items-center py-1 px-2 hover:bg-gray-100 rounded transition-colors">
@@ -143,7 +145,7 @@
         </div>
     </div>
 
-    <button id="apply-filters" class="btn-primary bg-sky-950 w-full mt-6 group">
+    <button type="submit" id="apply-filters" class="btn-primary bg-sky-950 w-full mt-6 group">
         <span class="group-hover:scale-105 transition-transform">
             <i class="fas fa-check-circle mr-2"></i> Apply Filters
         </span>

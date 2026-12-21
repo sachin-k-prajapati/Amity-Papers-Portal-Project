@@ -14,11 +14,12 @@ class PDFPreview {
     document.addEventListener('click', e => {
       if (e.target.closest('.preview-btn')) {
         e.preventDefault();
-        const pdfUrl = e.target.closest('.preview-btn').dataset.pdfUrl;
+        const pdfUrl = paperUrl(e.target.closest('.preview-btn').dataset.pdfUrl);
+        if (pdfUrl === '#') return;
         
         if (this.isMobileDevice()) {
           // For mobile devices, open in new tab
-          window.open(pdfUrl, '_blank');
+          window.open(pdfUrl, '_blank', 'noopener,noreferrer');
         } else {
           // For desktop, show modal iframe
           this.showPreview(pdfUrl);

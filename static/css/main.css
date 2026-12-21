@@ -32,7 +32,7 @@
 
 /* Hero Section */
 .hero-section {
-  background: linear-gradient(rgba(0, 0, 0, 0.7), url('../images/hero-bg.jpg'));
+  background: linear-gradient(115deg, #102c43, #174752);
   @apply bg-cover bg-center py-20 text-white md:py-32;
 }
 

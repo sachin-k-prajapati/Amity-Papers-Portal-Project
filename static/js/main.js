@@ -1,3 +1,13 @@
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+function paperUrl(value) {
+  return /^\/papers\/(preview|download)\/\d+\/$/.test(value || '') ? value : '#';
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   // Mobile menu toggle with animation
   const mobileMenuButton = document.getElementById('mobile-menu-button');
@@ -69,9 +79,9 @@ function fetchSearchResults(query) {
     .then(data => {
       if (data.length > 0) {
         container.innerHTML = data.map(item => `
-          <a href="${item.url}" class="block px-4 py-2 hover:bg-gray-100 text-gray-800 transition-colors">
-            <div class="font-medium">${item.title}</div>
-            <div class="text-sm text-gray-500">${item.subject} • ${item.year}</div>
+          <a href="${paperUrl(item.url)}" class="block px-4 py-2 hover:bg-gray-100 text-gray-800 transition-colors">
+            <div class="font-medium">${escapeHtml(item.subject_code)}</div>
+            <div class="text-sm text-gray-500">${escapeHtml(item.subject)} • ${escapeHtml(item.year)}</div>
           </a>
         `).join('');
       } else {

@@ -20,7 +20,6 @@ share/python-wheels/
 *.egg-info/
 
 # Local configuration files
-config/settings.py
 static/css/output.css
 static/css/output[1].css
 .installed.cfg
@@ -30,6 +29,12 @@ MANIFEST
 # Django
 *.log
 db.sqlite3
+bos_backup.sql
+*.sql
+*.dump
+*.backup
+private_media/
+.ruff_cache/
 db.sqlite3-journal
 media/
 staticfiles/
@@ -41,6 +46,7 @@ PRODUCTION_CHECKLIST.md
 .env.*
 *.env
 *.env.*
+!.env.example
 
 # Logs
 logs/
