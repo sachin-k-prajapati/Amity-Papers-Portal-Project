@@ -16,7 +16,7 @@ A Django and PostgreSQL platform for finding academic examination resources, vie
 
 **[Open the live application](https://amisangrah-intelligence.onrender.com/)** · [Intelligence](https://amisangrah-intelligence.onrender.com/intelligence/) · [Analytics](https://amisangrah-intelligence.onrender.com/analytics/)
 
-The live catalogue uses 199 authorized examination papers, OCR-derived page-level passages, persistent Neon PostgreSQL and Cloudinary PDF delivery. Search supports keyword matching, concept retrieval and optional AI answers with page citations. The project includes GitHub Actions tests with PostgreSQL/pgvector and a local synthetic dataset.
+The live catalogue uses 199 authorized examination papers, 426 OCR-derived, semantically indexed page-level passages, persistent Neon PostgreSQL and Cloudinary PDF delivery. Search supports keyword matching, concept retrieval and optional AI answers with page citations. The project includes GitHub Actions tests with PostgreSQL/pgvector and a local synthetic dataset.
 
 ## Architecture
 
