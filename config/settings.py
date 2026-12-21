@@ -124,7 +124,7 @@ CLOUDFLARE_EMBEDDING_MODEL = config('CLOUDFLARE_EMBEDDING_MODEL', default='@cf/b
 GROQ_API_KEY = config('GROQ_API_KEY', default='')
 GROQ_MODEL = config('GROQ_MODEL', default='openai/gpt-oss-20b')
 AI_REQUESTS_PER_DAY = config('AI_REQUESTS_PER_DAY', default=100, cast=int)
-AI_REQUESTS_PER_SESSION = config('AI_REQUESTS_PER_SESSION', default=10, cast=int)
+AI_REQUESTS_PER_SESSION = config('AI_REQUESTS_PER_SESSION', default=20, cast=int)
 AI_TIMEOUT_SECONDS = config('AI_TIMEOUT_SECONDS', default=20, cast=int)
 
 LOGGING = {

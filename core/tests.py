@@ -281,6 +281,56 @@ class DocumentIntelligenceTests(TestCase):
             self.assertEqual(self.client.post(url).json()['processed'], 0)
             self.assertEqual(provider.call_count, 2)
         self.assertFalse(unapproved.chunks.filter(embedding__isnull=False).exists())
+    @override_settings(AI_EMBEDDING_PROVIDER='cloudflare', AI_PROVIDER='cloudflare')
+    def test_modes_and_repeated_requests_use_distinct_retrieval_and_cache(self):
+        paper = self.upload(['Explain deadlocks and circular wait.'], 'modes', ai=True)
+        ingest_paper(paper.pk)
+        from django.conf import settings
+        vector = [1.0] + [0.0] * 383
+        paper.chunks.update(embedding=vector, embedding_model=settings.CLOUDFLARE_EMBEDDING_MODEL)
+        query = 'deadlocks'
+        with patch('core.retrieval.embed', return_value=[vector]) as embed_model, patch(
+            'core.retrieval.generate', return_value='{"answer":"Review deadlocks [1].","citations":[1]}'
+        ) as generation:
+            keyword = answer_query(query, {}, scope='mode-test')
+            self.assertEqual(keyword['retrieval'], 'keyword')
+            embed_model.assert_not_called()
+            generation.assert_not_called()
+            semantic = answer_query(query, {}, semantic=True, scope='mode-test')
+            self.assertEqual(semantic['retrieval'], 'semantic')
+            self.assertEqual(semantic['requested_mode'], 'semantic')
+            answer = answer_query(query, {}, external=True, scope='mode-test')
+            self.assertEqual(answer['mode'], 'generated')
+            self.assertEqual(answer['retrieval'], 'hybrid')
+            repeated = answer_query(query, {}, external=True, scope='mode-test')
+            self.assertEqual(repeated['answer'], answer['answer'])
+            self.assertEqual(embed_model.call_count, 1)
+            self.assertEqual(generation.call_count, 1)
+            paper.allow_ai_processing = False
+            paper.save(update_fields=['allow_ai_processing'])
+            revoked = answer_query(query, {}, external=True, scope='mode-test')
+            self.assertEqual(revoked['mode'], 'evidence')
+            self.assertEqual(generation.call_count, 1)
+
+    @override_settings(AI_EMBEDDING_PROVIDER='cloudflare', AI_PROVIDER='cloudflare')
+    def test_budget_fallback_is_explicit_and_keyword_answer_saves_embedding(self):
+        paper = self.upload(['Explain deadlocks.'], 'budget', ai=True)
+        ingest_paper(paper.pk)
+        from django.conf import settings
+        paper.chunks.update(embedding=[1.0] + [0.0] * 383, embedding_model=settings.CLOUDFLARE_EMBEDDING_MODEL)
+        with patch('core.retrieval.embed', side_effect=BudgetExceeded('session')) as embed_model, patch(
+            'core.retrieval.generate', side_effect=BudgetExceeded('session')
+        ) as generation:
+            answer = answer_query('deadlocks', {}, external=True, scope='quota-test')
+            self.assertEqual(answer['mode'], 'evidence')
+            self.assertIn('browser session', answer['notice'])
+            embed_model.assert_not_called()
+            generation.assert_called_once()
+            semantic = answer_query('deadlocks', {}, semantic=True, scope='quota-test')
+            self.assertEqual(semantic['retrieval'], 'keyword')
+            self.assertIn('browser session', semantic['notice'])
+            embed_model.assert_called_once()
+
     @override_settings(AI_EMBEDDING_PROVIDER='cloudflare')
     def test_semantic_retrieval_with_mocked_embeddings(self):
         first = self.upload(['A semaphore controls concurrent access.'], 'matching', ai=True)

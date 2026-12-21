@@ -27,6 +27,6 @@ Example assistant request:
 {"q":"Explain deadlocks", "filters":{"years":[2024]}, "external":true}
 ```
 
-Assistant response contains `mode` (`generated`, `evidence`, or `insufficient_evidence`), `retrieval` (`keyword` or `hybrid`), `answer`, `citations` (source IDs), and `sources`. Each source contains paper ID, source title, subject code, examination year, page number, excerpt and navigable URL. Generated output is plain text rendered with template escaping.
+Assistant response contains `mode` (`generated`, `evidence`, or `insufficient_evidence`), `retrieval` (`keyword`, `semantic` or `hybrid`), `requested_mode` and `notice`, `answer`, `citations` (source IDs), and `sources`. Each source contains paper ID, source title, subject code, examination year, page number, excerpt and navigable URL. Generated output is plain text rendered with template escaping.
 
 Invalid filters/JSON return HTTP 400; missing CSRF token or permission returns 403; unavailable/restricted PDFs return 404. Model service failure returns usable evidence with 200. Unexpected errors are handled by Django with production debug disabled.

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import logging
 import math
 
 import requests
@@ -13,6 +14,7 @@ from django.utils import timezone
 from .models import AIUsage
 
 EMBEDDING_DIMENSIONS = 384
+logger = logging.getLogger(__name__)
 
 
 class AIUnavailable(Exception):
@@ -20,7 +22,15 @@ class AIUnavailable(Exception):
 
 
 class BudgetExceeded(AIUnavailable):
-    pass
+    def __init__(self, limit):
+        self.limit = limit
+        super().__init__(f'Daily {limit} AI request limit reached.')
+
+    @property
+    def user_message(self):
+        if self.limit == 'session':
+            return 'This browser session has reached its daily AI usage limit. Keyword search remains available until the daily reset.'
+        return 'The site has reached its daily AI usage limit. Keyword search remains available until the daily reset.'
 
 
 def reserve_request(scope=None):
@@ -33,7 +43,7 @@ def reserve_request(scope=None):
         for name, limit in limits:
             usage, _ = AIUsage.objects.get_or_create(date=day, scope=name)
             if not AIUsage.objects.filter(pk=usage.pk, count__lt=limit).update(count=F('count') + 1):
-                raise BudgetExceeded('AI request budget exhausted.')
+                raise BudgetExceeded('global' if name == 'global' else 'session')
 
 
 def valid_vector(value):
@@ -50,6 +60,7 @@ def _post(url, token, body):
         response = requests.post(url, headers={'Authorization': f'Bearer {token}'}, json=body,
                                  timeout=(5, settings.AI_TIMEOUT_SECONDS), allow_redirects=False)
         if response.status_code != 200:
+            logger.warning('AI provider returned HTTP %s', response.status_code)
             raise AIUnavailable('Provider request failed or quota exceeded.')
         return response.json()
     except (requests.RequestException, ValueError) as exc:
@@ -118,7 +129,8 @@ def generate(messages, scope):
         reserve_request(scope)
         try:
             return providers[name]().generate(messages)
-        except AIUnavailable:
+        except AIUnavailable as exc:
+            logger.info('AI generation provider %s unavailable: %s', name, exc)
             continue
     raise AIUnavailable('AI generation temporarily unavailable.')
 
