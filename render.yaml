@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: feature/amisangrah-intelligence
+    branch: main
     healthCheckPath: /health/
     autoDeployTrigger: checksPass
     envVars:
