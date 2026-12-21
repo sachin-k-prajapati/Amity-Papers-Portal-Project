@@ -18,6 +18,7 @@ from .admin import suggest_paper_metadata
 from .ingestion import ingest_paper
 from .models import AIUsage, DocumentIndex, ExamPaper, Institute, Program, Semester, Subject, SubjectOffering
 from .retrieval import answer_query
+from .storage import PaperStorage
 
 
 def make_pdf(texts, title='Synthetic test paper'):
@@ -37,6 +38,15 @@ def make_pdf(texts, title='Synthetic test paper'):
     writer.write(output)
     return output.getvalue()
 
+
+class CloudinaryStorageTests(TestCase):
+    @patch('core.storage.cloudinary.CloudinaryResource')
+    def test_legacy_pdf_uses_stored_public_id(self, resource):
+        resource.return_value.url = 'https://example.com/raw/upload/papers/exam.pdf'
+        for key in ('papers/exam.pdf', 'media/papers/exam.pdf'):
+            with self.subTest(key=key):
+                self.assertEqual(PaperStorage()._remote_url(key), resource.return_value.url)
+                resource.assert_called_with(key, default_resource_type='raw')
 
 class CatalogueTests(TestCase):
     @classmethod

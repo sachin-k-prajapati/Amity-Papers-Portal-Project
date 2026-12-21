@@ -7,7 +7,7 @@ from uuid import uuid4
 import cloudinary.uploader
 import cloudinary.utils
 import requests
-from cloudinary_storage.storage import MediaCloudinaryStorage, RawMediaCloudinaryStorage
+from cloudinary_storage.storage import MediaCloudinaryStorage
 from django.conf import settings
 from django.core.files import File
 from django.core.files.storage import FileSystemStorage, Storage
@@ -34,7 +34,8 @@ class PaperStorage(Storage):
                 name, resource_type='raw', type='authenticated', sign_url=True, secure=True,
             )
             return url
-        return RawMediaCloudinaryStorage().url(name)
+        # Legacy database keys are full Cloudinary public IDs.
+        return cloudinary.CloudinaryResource(name, default_resource_type='raw').url
 
     def _open(self, name, mode='rb'):
         if not settings.USE_CLOUDINARY:
