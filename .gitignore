@@ -1,4 +1,36 @@
-# Python
+# Private data, local configuration and archived material
+/.local-private/
+/.github/modernize/
+/image/README/
+/static/images/filter-preview.png
+/docs/PROJECT_AUDIT.md
+/docs/INTERVIEW_GUIDE.md
+/CONVERSION_SUMMARY.md
+/PRODUCTION_CHECKLIST.md
+settings_local.py
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+*.sql
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local Django and Python files
+media/
+private_media/
+staticfiles/
 __pycache__/
 *.py[cod]
 *$py.class
@@ -18,74 +50,38 @@ var/
 wheels/
 share/python-wheels/
 *.egg-info/
-
-# Local configuration files
-static/css/output.css
-static/css/output[1].css
 .installed.cfg
 *.egg
 MANIFEST
-
-# Django
-*.log
-db.sqlite3
-bos_backup.sql
-*.sql
-*.dump
-*.backup
-private_media/
 .ruff_cache/
-db.sqlite3-journal
-media/
-staticfiles/
-settings_local.py
-PRODUCTION_CHECKLIST.md
-
-# Environment variables
-.env
-.env.*
-*.env
-*.env.*
-!.env.example
-
-# Logs
-logs/
+.pytest_cache/
+.coverage
+htmlcov/
 *.log
+logs/
 .cache/
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Virtual environment
-venv/
-env/
-.venv/
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Node.js (for Tailwind CSS)
+# Generated frontend files and dependencies
+/static/css/output.css
+/static/css/output[1].css
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.npm
+.npm/
 .yarn-integrity
-
-# Tailwind CSS
-/static/css/output.css
-
-# PostCSS cache
 .postcssrc
 
-db.sqlite3
+# Local environments and editor settings
+venv/
+env/
+.venv/
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Academic document copies are kept outside the source repository
+*.pdf

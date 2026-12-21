@@ -32,7 +32,7 @@ flowchart LR
     I --> P
 ```
 
-The live app uses Render Free, Neon Free in Singapore, Cloudinary Free and Cloudflare Workers AI Free. The application enforces daily and per-session AI request budgets; keyword search and catalogue browsing do not use AI quota. Free-tier quotas and service sleep behavior apply. No provider secrets or production backups are stored in Git.
+The live app uses Render Free, Neon Free in Singapore, Cloudinary Free and Cloudflare Workers AI Free. The application enforces daily and per-session AI request budgets; keyword search and catalogue browsing do not use AI quota. Free-tier quotas and service sleep behavior apply. Deployment credentials and database backups are excluded from the tracked project files.
 
 ## Local quick start
 
@@ -64,11 +64,11 @@ python manage.py evaluate_retrieval
 
 ## Engineering documentation
 
-- [Project audit](docs/PROJECT_AUDIT.md) and [architecture](docs/ARCHITECTURE.md)
+- [Architecture](docs/ARCHITECTURE.md)
 - [Database design](docs/DATABASE_DESIGN.md) and [backup/restore](docs/DATABASE_BACKUP_RESTORE.md)
 - [AI architecture](docs/AI_ARCHITECTURE.md) and [API documentation](docs/API_DOCUMENTATION.md)
 - [Deployment](docs/DEPLOYMENT.md), [security](docs/SECURITY.md) and [tests](docs/TESTING.md)
-- [Measured performance](docs/PERFORMANCE_REPORT.md), [interview guide](docs/INTERVIEW_GUIDE.md) and [changelog](docs/CHANGELOG.md)
+- [Measured performance](docs/PERFORMANCE_REPORT.md) and [changelog](docs/CHANGELOG.md)
 
 ## License and ownership
 

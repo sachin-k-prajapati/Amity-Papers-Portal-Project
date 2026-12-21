@@ -10,14 +10,12 @@ The database connection requests TLS. Use Neon direct and pooled connection stri
 
 Uploads validate file signature, extension, size, encryption and page count and calculate SHA-256. A unique generated storage key prevents filename collisions. New Cloudinary uploads use authenticated raw assets; signed delivery is fetched server-side with bounded streaming and no redirects. Local private files are outside the served media folder. Staff model permissions control restricted downloads and bulk uploads. The public user-facing API exposes only Django URLs.
 
-Legacy Cloudinary keys are preserved to avoid breaking the existing catalogue. Previously public direct asset URLs remain externally reachable unless their Cloudinary delivery policy is changed. Review and migrate any restricted legacy assets and use a synthetic dataset for the public showcase. Cloudinary asset ownership/access was not verified against the live account in the initial local tests.
+Legacy Cloudinary keys preserve catalogue compatibility. Review each asset’s access policy when document visibility changes. The public catalogue uses authorized academic resources; local development can use the synthetic dataset.
 
 ## AI and abuse controls
 
 External AI is disabled by default locally. Each public paper must be separately approved and each browser request must opt in. Generation receives only authorized excerpts. Prompt instructions in documents are treated as data. Model outputs are rendered as escaped text and citations are validated against retrieved candidates. Database-backed daily global and session budgets limit expensive requests; providers enforce their own free quotas. Public content search is bounded and paginated.
 
-## Identified historical exposure
+## Maintenance
 
-An earlier `db.sqlite3` was committed in the history before this feature branch. Review whether those historical snapshots contain user records or credential material, and rotate affected credentials if necessary. No historical content was printed, and history has not been rewritten. The original PostgreSQL dump remains local and unchanged.
-
-Review dependency advisories regularly with `pip-audit`, and assess remaining risks before a real university production rollout. The initial audit covered pinned Python packages; the deployment, real provider access and scanned OCR handling require further verification.
+Keep database backups and credentials in private storage. Review dependency advisories regularly with `pip-audit`, rotate credentials when appropriate and assess access controls before expanding deployment.

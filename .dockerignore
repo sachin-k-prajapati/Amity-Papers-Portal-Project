@@ -16,3 +16,27 @@ media
 **/__pycache__
 .ruff_cache
 *.log
+
+# Private local material
+.local-private
+.github/modernize
+.vscode
+.idea
+**/settings_local.py
+PRODUCTION_CHECKLIST.md
+image/README
+static/images/filter-preview.png
+docs/PROJECT_AUDIT.md
+docs/INTERVIEW_GUIDE.md
+CONVERSION_SUMMARY.md
+*.sqlite
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+*.env
+*.env.*
+*.pdf
